@@ -15,6 +15,11 @@ use MSSTC4PHP\ValueObject\Organisations\FR\Siren;
 use MSSTC4PHP\ValueObject\Organisations\FR\Siret;
 use MSSTC4PHP\ValueObject\Organisations\GB\CompanyNumber;
 use MSSTC4PHP\ValueObject\Organisations\GB\VatNumber;
+use MSSTC4PHP\ValueObject\Organisations\IN\Gstin;
+use MSSTC4PHP\ValueObject\Organisations\IT\PartitaIva;
+use MSSTC4PHP\ValueObject\Organisations\JP\CorporateNumber;
+use MSSTC4PHP\ValueObject\Organisations\JP\QualifiedInvoiceIssuerNumber;
+use MSSTC4PHP\ValueObject\Organisations\MX\LegalEntityRfc;
 use MSSTC4PHP\ValueObject\Organisations\US\Ein;
 use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -119,6 +124,11 @@ final class OrganisationContractTest extends TestCase
             Ein::class => ['123456789', '12345678'],
             Uid::class => ['CHE109322551', 'CHE109322552'],
             UnifiedSocialCreditCode::class => ['91350100M000100Y43', '91350100M000100Y4'],
+            Gstin::class => ['27AAPFU0939F1ZV', '27AAPFU0939F1Z'],
+            PartitaIva::class => ['00743110157', '00743110158'],
+            CorporateNumber::class => ['7000012050002', '8000012050002'],
+            QualifiedInvoiceIssuerNumber::class => ['T7000012050002', '7000012050002'],
+            LegalEntityRfc::class => ['ÑAB010101AB1', 'ABC010101AB'],
         ];
     }
 
