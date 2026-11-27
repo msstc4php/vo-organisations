@@ -349,8 +349,10 @@ Companies House, "Uniform Resource Identifiers (URI) Customer Guide", version 1.
 
 The list dates from 2012 and is not complete today (prefixes created later are not in it), and `R0` carries a digit.
 
-Outcome: **F**: 8 characters, either 8 digits or 2 characters `[A-Z0-9]` followed by 6 digits (so `R0` passes); the
-prefix is reported by `prefix(): ?string` and never checked against the 2012 list. No zero-padding.
+Outcome: **F**: 8 characters `[0-9A-Z]{8}`: the guide lists `IP`, `SP`, `IC`, `SI`, `NP`, `NV`, `RC`, `SR`, `NR`, `NO` without a
+layout and letter-suffixed numbers such as `IP12345R` exist, so no finer shape is enforced; `prefix(): ?string` returns the
+leading one or two letters (null when the value starts with a digit) and is never checked against the 2012 list. No
+zero-padding.
 
 ## GB VAT number
 

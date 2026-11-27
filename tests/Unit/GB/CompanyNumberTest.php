@@ -9,7 +9,6 @@ use MSSTC4PHP\ValueObject\Organisations\GB\CompanyNumber;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
-use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -19,7 +18,6 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Input::class)]
 #[UsesClass(Reason::class)]
 #[UsesClass(Rules::class)]
-#[UsesClass(Slice::class)]
 final class CompanyNumberTest extends TestCase
 {
     public function testLeadingZerosAreKeptAndThereIsNoPrefix(): void
@@ -38,11 +36,22 @@ final class CompanyNumberTest extends TestCase
         self::assertSame('SC', $number->prefix());
     }
 
-    public function testThePrefixMayCarryADigit(): void
+    public function testThePrefixStopsAtTheFirstDigit(): void
     {
         $number = CompanyNumber::from('R0001234');
 
-        self::assertSame('R0', $number->prefix());
+        self::assertSame('R', $number->prefix());
+    }
+
+    public function testLetterSuffixedAndOtherLayoutsAreAccepted(): void
+    {
+        $suffixed = CompanyNumber::from('IP12345R');
+        $provident = CompanyNumber::from('sp001234');
+
+        self::assertSame('IP12345R', (string) $suffixed);
+        self::assertSame('IP', $suffixed->prefix());
+        self::assertSame('SP001234', (string) $provident);
+        self::assertSame('SP', $provident->prefix());
     }
 
     public function testAPrefixOutsideTheOldListIsDecodedNotRefused(): void
@@ -59,9 +68,7 @@ final class CompanyNumberTest extends TestCase
         yield 'six digits' => ['445790'];
         yield 'seven digits' => ['0445790'];
         yield 'nine digits' => ['004457900'];
-        yield 'letters in the number' => ['SC12345A'];
-        yield 'one-letter prefix with six digits' => ['R123456'];
-        yield 'three-letter prefix' => ['SCO12345'];
+        yield 'seven characters' => ['R123456'];
         yield 'separator' => ['SC-123456'];
         yield 'trailing newline' => ["00445790\n"];
     }
