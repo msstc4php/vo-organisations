@@ -10,7 +10,8 @@ use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 /**
  * Picks the class by length alone: 13 characters are an {@see Ogrn}, 15 an {@see Ogrnip}, 10 a {@see LegalEntityInn},
  * 9 a {@see Kpp}. Each class then enforces its own rules. Every other input, twelve digits included, gets the same
- * message, which reveals nothing about the input. The candidate set is frozen per major.
+ * message, which reveals nothing about the input: it covers a length that fits no class, while a fitting length gets that
+ * class's own message. The candidate set is frozen per major.
  */
 final class RegistrationNumberFactory
 {

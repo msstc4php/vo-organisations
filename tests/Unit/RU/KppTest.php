@@ -49,7 +49,7 @@ final class KppTest extends TestCase
         yield 'ten characters' => ['7736010011'];
         yield 'letter in the office code' => ['77A601001'];
         yield 'letter in the serial' => ['773601A01'];
-        yield 'lowercase symbol' => ['7736-1001'];
+        yield 'hyphen' => ['7736-1001'];
         yield 'trailing newline' => ["773601001\n"];
     }
 
