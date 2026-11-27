@@ -10,9 +10,9 @@ use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
 
 /**
- * Picks the class by length alone: eleven digits are an {@see Abn}, nine an {@see Acn}. Each class then enforces its own
- * check, so a nine-digit value with a wrong ACN check is refused. A nine-digit ARBN or ARSN, which use the ACN formula,
- * comes out as an {@see Acn}. The candidate set is frozen per major.
+ * Picks the class by length alone: eleven digits are an {@see Abn}, nine an {@see Acn}. Each class then enforces its
+ * own check, so a nine-digit value with a wrong ACN check is refused. A nine-digit ARBN or ARSN, which use the ACN
+ * formula, comes out as an {@see Acn}. The candidate set is frozen per major.
  */
 final class BusinessIdentifierFactory
 {

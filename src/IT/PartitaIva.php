@@ -20,8 +20,7 @@ use Override;
  *
  * The rule is that of DM 23 dicembre 1976 art. 8-9 for the numeric codice fiscale of non-natural persons. The text
  * equating the partita IVA with that number was not read (the Agenzia delle Entrate brochure answered 403 on
- * 2026-11-27 UTC; residual risk: a valid number could be refused if it
- * followed another rule).
+ * 2026-11-27 UTC; residual risk: a valid number could be refused if it followed another rule).
  *
  * @see https://www.gazzettaufficiale.it/atto/serie_generale/caricaArticolo?art.versione=1&art.idGruppo=0&art.flagTipoArticolo=6&art.codiceRedazionale=099A3188&art.idArticolo=1&art.idSottoArticolo=1&art.idSottoArticolo1=10&art.dataPubblicazioneGazzetta=1999-04-27&art.progressivo=0 DM 23 dicembre 1976, art. 8-9
  * @see https://github.com/msstc4php/vo-organisations/blob/main/docs/sources/ORGANISATIONS.md "IT partita IVA"

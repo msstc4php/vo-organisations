@@ -636,7 +636,9 @@ No check digit is published. Outcome: **F**: 9 digits; `isAssignedPrefix()` repo
 | `RU\Kpp` | no check character |
 | `US\Ein` | no check digit; prefixes change over time |
 
-No class is purely report only (R) in 0.1.0. Two format-only classes carry a report-only method: `US\Ein::isAssignedPrefix()` (the IRS prefix table) and `EU\VatNumber::hasValidCheckDigit(): ?bool` (the Italian check; null for every other prefix); neither refuses a value.
+No class is purely report only (R) in 0.1.0. Two format-only classes carry a report-only method:
+`US\Ein::isAssignedPrefix()` (the IRS prefix table) and `EU\VatNumber::hasValidCheckDigit(): ?bool` (the Italian
+check; null for every other prefix); neither refuses a value.
 
 ## Left out
 

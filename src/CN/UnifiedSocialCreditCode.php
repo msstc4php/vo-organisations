@@ -13,9 +13,9 @@ use Override;
 
 /**
  * Chinese unified social credit code (统一社会信用代码): eighteen positions, the third to eighth digits and the rest
- * digits or letters (input is upper-cased). Spaces are dropped; stored as eighteen characters. Branch F: format only. The check
- * character and the restricted alphabet come from GB 32100-2015, whose text was not reached, so neither is enforced
- * and there is no `fromParts()`.
+ * digits or letters (input is upper-cased). Spaces are dropped; stored as eighteen characters. Branch F: format
+ * only. The check character and the restricted alphabet come from GB 32100-2015, whose text was not reached, so
+ * neither is enforced and there is no `fromParts()`.
  *
  * @see https://www.gov.cn/zhengce/content/2015-06/17/content_9858.htm 国发〔2015〕33号
  * @see https://github.com/msstc4php/vo-organisations/blob/main/docs/sources/ORGANISATIONS.md "CN unified social credit code"
