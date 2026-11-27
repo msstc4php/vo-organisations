@@ -33,6 +33,12 @@ final class AbnCheckDigitsTest extends TestCase
         self::assertTrue(AbnCheckDigits::isValid('51824753556'));
     }
 
+    public function testTheLowestAndHighestCheckAreValid(): void
+    {
+        self::assertTrue(AbnCheckDigits::isValid('10000000000'));
+        self::assertTrue(AbnCheckDigits::isValid('99000000000'));
+    }
+
     public function testWrongCheckIsInvalid(): void
     {
         self::assertFalse(AbnCheckDigits::isValid('51824753557'));

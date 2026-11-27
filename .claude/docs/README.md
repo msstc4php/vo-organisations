@@ -29,3 +29,14 @@ Engineer notes for `msstc4php/vo-organisations`. Team-readable, not user-facing 
 - A class under test that calls `WeightedSum` / `Remainder` needs `#[UsesClass]` for them, else PHPUnit flags it risky.
 
 Related: `docs/sources/ORGANISATIONS.md` (the authority for every rule), `../vo-organisations-doctrine/.claude/docs/`.
+
+## Australia (Task 3)
+
+- `AU\Abn` and `AU\Acn` are branch E: wrong check refused, `fromParts()` computes it (ABN body 9 digits, ACN body 8).
+  Only spaces are separators; hyphens are refused. Leading zeros of an ACN are kept.
+- `AU\BusinessIdentifierFactory` decides by length after `Input::compact` (11 -> Abn, 9 -> Acn); the chosen class then
+  enforces its own check, so its message (`ACN has a wrong check digit.`) is the refusal for a bad 9-digit value; any
+  other length gives `Australian business identifier has an invalid format.`
+- ASIC's page is an archive copy (2022-11-10); the live URL no longer carries the algorithm.
+- `formatted()` uses open-ended `substr(.., 8)` / `substr(.., 6)` for the last group: a fixed length there is an
+  equivalent Infection mutant.

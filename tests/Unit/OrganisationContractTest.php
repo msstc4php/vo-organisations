@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace MSSTC4PHP\ValueObject\Organisations\Tests\Unit;
 
 use MSSTC4PHP\ValueObject\Exception\InvalidValueObjectException;
+use MSSTC4PHP\ValueObject\Organisations\AU\Abn;
+use MSSTC4PHP\ValueObject\Organisations\AU\Acn;
 use MSSTC4PHP\ValueObject\Organisations\Exception\InvalidOrganisationIdentifierException;
 use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -98,7 +100,10 @@ final class OrganisationContractTest extends TestCase
      */
     private static function rows(): array
     {
-        return [];
+        return [
+            Abn::class => ['51824753556', '51824753557'],
+            Acn::class => ['000000019', '000000018'],
+        ];
     }
 
     /**
