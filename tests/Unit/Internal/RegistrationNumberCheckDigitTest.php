@@ -32,6 +32,15 @@ final class RegistrationNumberCheckDigitTest extends TestCase
         self::assertFalse(RegistrationNumberCheckDigit::isValid('304500116000158', 13));
     }
 
+    public function testModulus13RemaindersAboveNineGiveTheirLastDigit(): void
+    {
+        self::assertSame('1', RegistrationNumberCheckDigit::compute('30450011600006', 13));
+        self::assertSame('2', RegistrationNumberCheckDigit::compute('30450011600007', 13));
+        self::assertTrue(RegistrationNumberCheckDigit::isValid('304500116000061', 13));
+        self::assertTrue(RegistrationNumberCheckDigit::isValid('304500116000072', 13));
+        self::assertFalse(RegistrationNumberCheckDigit::isValid('304500116000062', 13));
+    }
+
     /**
      * @return iterable<string, array{string, 11|13}>
      */

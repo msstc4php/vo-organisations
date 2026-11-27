@@ -20,6 +20,12 @@ use MSSTC4PHP\ValueObject\Organisations\IT\PartitaIva;
 use MSSTC4PHP\ValueObject\Organisations\JP\CorporateNumber;
 use MSSTC4PHP\ValueObject\Organisations\JP\QualifiedInvoiceIssuerNumber;
 use MSSTC4PHP\ValueObject\Organisations\MX\LegalEntityRfc;
+use MSSTC4PHP\ValueObject\Organisations\PL\Nip;
+use MSSTC4PHP\ValueObject\Organisations\PL\Regon;
+use MSSTC4PHP\ValueObject\Organisations\RU\Kpp;
+use MSSTC4PHP\ValueObject\Organisations\RU\LegalEntityInn;
+use MSSTC4PHP\ValueObject\Organisations\RU\Ogrn;
+use MSSTC4PHP\ValueObject\Organisations\RU\Ogrnip;
 use MSSTC4PHP\ValueObject\Organisations\US\Ein;
 use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -129,6 +135,12 @@ final class OrganisationContractTest extends TestCase
             CorporateNumber::class => ['7000012050002', '8000012050002'],
             QualifiedInvoiceIssuerNumber::class => ['T7000012050002', '7000012050002'],
             LegalEntityRfc::class => ['ÑAB010101AB1', 'ABC010101AB'],
+            Nip::class => ['1234563218', '123456321'],
+            Regon::class => ['12345678512347', '12345678'],
+            Ogrn::class => ['1027700132195', '1027700132196'],
+            Ogrnip::class => ['304500116000157', '304500116000158'],
+            LegalEntityInn::class => ['7707083893', '770708389'],
+            Kpp::class => ['7736AB001', '77360100'],
         ];
     }
 

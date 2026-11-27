@@ -1,0 +1,61 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MSSTC4PHP\ValueObject\Organisations\Tests\Unit\PL;
+
+use MSSTC4PHP\ValueObject\Organisations\Exception\InvalidOrganisationIdentifierException;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\PL\Nip;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+
+#[CoversClass(Nip::class)]
+#[UsesClass(Input::class)]
+#[UsesClass(Reason::class)]
+#[UsesClass(Rules::class)]
+final class NipTest extends TestCase
+{
+    public function testSeparatedInputIsCompacted(): void
+    {
+        self::assertSame('1234563218', (string) Nip::from('123-456-32-18'));
+        self::assertSame('1234563218', (string) Nip::from(' 123 456 32 18 '));
+    }
+
+    public function testNoCheckIsEnforced(): void
+    {
+        self::assertSame('1234563219', (string) Nip::from('1234563219'));
+    }
+
+    public function testLeadingZerosAreKept(): void
+    {
+        self::assertSame('0123456789', (string) Nip::from('0123456789'));
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function refused(): iterable
+    {
+        yield 'empty' => [''];
+        yield 'nine digits' => ['123456321'];
+        yield 'eleven digits' => ['12345632181'];
+        yield 'letter' => ['123456321A'];
+        yield 'vat prefix' => ['PL1234563218'];
+        yield 'dot' => ['123.456.32.18'];
+        yield 'trailing newline' => ["1234563218\n"];
+    }
+
+    #[DataProvider('refused')]
+    public function testMalformedInputIsRefused(string $value): void
+    {
+        $this->expectException(InvalidOrganisationIdentifierException::class);
+        $this->expectExceptionMessage('NIP has an invalid format.');
+
+        Nip::from($value);
+    }
+}
