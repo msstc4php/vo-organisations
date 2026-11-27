@@ -39,3 +39,24 @@ refused: a later-found check becomes a report-only `hasValid...()`.
 
 Input: each class strips ASCII spaces and its printed form's separators only (`Internal\Input::compact()`), uppercases
 ASCII, and never zero-pads. Every refusal is `Internal\Rules::fail()` with a `Internal\Reason` constant.
+
+## Decision table
+
+`docs/sources/ORGANISATIONS.md` ("Decision table") is the authority for each class's branch: E enforced, R report only,
+F format only. Implement the branch recorded there; change a branch only after reading an official text and updating that
+file in the same commit. Built branches: E `AU\Abn`, `AU\Acn`, `BR\Cnpj`, `CH\Uid`, `IT\PartitaIva`, `JP\CorporateNumber`,
+`RU\Ogrn`, `RU\Ogrnip`; every other class is F.
+
+## Gotchas
+
+- `RU\RegistrationNumberFactory` gives ONE message for every refusal, so it leaks nothing about the input length; a fitting
+  length gets the chosen class's own message. There is no global factory for nine digits.
+- `EU\VatNumber`: `EL` (Greece) and `XI` (Northern Ireland) are kept; `GR`, `GB` and a bare number are refused. Only the
+  Italian check is evaluated, and only reported (`hasValidCheckDigit(): ?bool`, null for other prefixes). IE is accepted
+  wider than VIES prints.
+- No zero padding: a 7-digit company number or a 10-digit partita IVA is refused.
+- `BR\Cnpj` has no `isHeadOffice()` (RFB FAQ q. 25). `PL\Nip`, `PL\Regon`, `FR\Siren`, `FR\Siret`, `RU\LegalEntityInn`,
+  `RU\Kpp`, `US\Ein` and `CN\UnifiedSocialCreditCode` are format only. `GB\CompanyNumber` accepts any 8 alphanumerics;
+  `prefix()` decodes the 1-2 leading letters.
+- `JP\QualifiedInvoiceIssuerNumber` is built F: NTA's own sample numbers fail the corporate-number check.
+- Never-refuse rule: a value accepted once stays accepted; a newly sourced check is a `hasValid...()`.

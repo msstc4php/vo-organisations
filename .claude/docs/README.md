@@ -2,6 +2,17 @@
 
 Engineer notes for `msstc4php/vo-organisations`. Team-readable, not user-facing documentation.
 
+
+| File | What it answers |
+|---|---|
+| [architecture.md](architecture.md) | Areas under `src/`, `Internal\` helpers, factories |
+| [domain-model.md](domain-model.md) | Value objects, branches E/R/F, invariants |
+| [integrations.md](integrations.md) | vo-base, the Doctrine bridge, how sources are read |
+| [known-issues.md](known-issues.md) | Source gaps and decisions that cost time |
+| [conventions.md](conventions.md) | Helpers, tests, source rule |
+
+Per-task build notes follow.
+
 ## Scaffold facts (Task 1)
 
 - `Internal\Input::compact($value, $separators)` drops ASCII spaces and the given separator bytes, then ASCII-uppercases
