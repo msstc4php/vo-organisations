@@ -8,6 +8,8 @@ use MSSTC4PHP\ValueObject\Exception\InvalidValueObjectException;
 use MSSTC4PHP\ValueObject\Organisations\AU\Abn;
 use MSSTC4PHP\ValueObject\Organisations\AU\Acn;
 use MSSTC4PHP\ValueObject\Organisations\BR\Cnpj;
+use MSSTC4PHP\ValueObject\Organisations\CH\Uid;
+use MSSTC4PHP\ValueObject\Organisations\CN\UnifiedSocialCreditCode;
 use MSSTC4PHP\ValueObject\Organisations\Exception\InvalidOrganisationIdentifierException;
 use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
 use PHPUnit\Framework\Attributes\CoversNothing;
@@ -105,6 +107,8 @@ final class OrganisationContractTest extends TestCase
             Abn::class => ['51824753556', '51824753557'],
             Acn::class => ['000000019', '000000018'],
             Cnpj::class => ['12ABC34501DE35', '12ABC34501DE36'],
+            Uid::class => ['CHE109322551', 'CHE109322552'],
+            UnifiedSocialCreditCode::class => ['91350100M000100Y43', '91350100M000100Y4'],
         ];
     }
 
