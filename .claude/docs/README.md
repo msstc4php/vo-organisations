@@ -13,4 +13,19 @@ Engineer notes for `msstc4php/vo-organisations`. Team-readable, not user-facing 
 - Infection reports one escaped `Concat` mutant in `Input::compact` (`' ' . $separators` vs `$separators . ' '`): an
   equivalent mutant, the drop set is order-independent.
 
+## Check-digit helpers (Task 2)
+
+- Built: `WeightedSum`, `Remainder`, `AbnCheckDigits`, `AcnCheckDigit`, `CnpjCheckDigits`, `UidCheckDigit`,
+  `ItalianCheckDigit`, `CorporateNumberCheckDigit`, `RegistrationNumberCheckDigit`. Not built (format only per Task 0):
+  Luhn, NIP, REGON, USCC.
+- `compute()` throws `\LogicException` on a malformed body; `isValid()` is false on anything malformed. Each helper
+  cites its `ORGANISATIONS.md` section with `@see`.
+- `CnpjCheckDigits`: remainder 0 or 1 gives DV 0 (FAQ and ADE 41/2017 agree); `187812030001` -> `28` is the ADE example.
+- `AbnCheckDigits::compute()` returns two digits `10 + (89 - S mod 89) mod 89`, S over the nine body digits with weights
+  `3 5 ... 19`; `isValid()` uses `(S11 - 10 + 89) mod 89 = 0`.
+- `WeightedSum::of()` and `Remainder::of()` end in `max(0, ...)` only to give PHPStan the non-negative return type; the
+  Infection mutants on that constant are equivalent. `Remainder::of()` takes `numeric-string`, so a test passing a
+  non-digit numeric value (`1e3`, `-12`) goes through the regex guard.
+- A class under test that calls `WeightedSum` / `Remainder` needs `#[UsesClass]` for them, else PHPUnit flags it risky.
+
 Related: `docs/sources/ORGANISATIONS.md` (the authority for every rule), `../vo-organisations-doctrine/.claude/docs/`.
