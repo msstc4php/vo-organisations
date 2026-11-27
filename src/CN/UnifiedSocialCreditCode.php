@@ -13,7 +13,7 @@ use Override;
 
 /**
  * Chinese unified social credit code (统一社会信用代码): eighteen positions, the third to eighth digits and the rest
- * digits or upper-case letters. Spaces are dropped; stored as eighteen characters. Branch F: format only. The check
+ * digits or letters (input is upper-cased). Spaces are dropped; stored as eighteen characters. Branch F: format only. The check
  * character and the restricted alphabet come from GB 32100-2015, whose text was not reached, so neither is enforced
  * and there is no `fromParts()`.
  *

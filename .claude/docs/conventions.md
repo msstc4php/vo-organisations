@@ -5,6 +5,6 @@
 - Messages are `<type> <reason>.` built by `Internal\Rules::fail()`; never `excerpt()`, never any part of the input.
 - Tests use the source's own examples; `tests/Unit/OrganisationContractTest::rows()` has one row per class
   (`class => [longest accepted sample, refused sample]`). `ApiAbsenceTest` pins methods that are deliberately absent
-  (`isHeadOffice`, `hasValidCheckDigit` on F classes, ...).
+  (`hasValidCheckDigit` on F classes, `fromParts` where no check exists).
 - Tool configs are byte-identical to bundle-standard `php84` templates; never edit them.
 - Infection: `--threads=8`, never `make infection`.

@@ -32,6 +32,7 @@ final class UidTest extends TestCase
         self::assertTrue($uid->equals(Uid::from('CHE109322551')));
         self::assertSame('CHE-109.322.551', $uid->formatted());
         self::assertSame('CHE109322551', (string) Uid::from($uid->formatted()));
+        self::assertSame('CHE109322551', (string) Uid::from('che 109 322 551'));
     }
 
     public function testFromPartsComputesTheCheckDigit(): void

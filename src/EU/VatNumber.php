@@ -26,7 +26,7 @@ use Override;
  */
 final class VatNumber extends AbstractStringValueObject
 {
-    /** The length of every stored value; frozen for 0.x. */
+    /** The length of the longest stored value; frozen for 0.x. */
     public const int MAX_LENGTH = 14;
 
     private const string TYPE = 'EU VAT number';

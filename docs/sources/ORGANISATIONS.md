@@ -19,7 +19,8 @@ fetched again in this task, including the "quote again" sources. Quotes are verb
 quote is a translation.
 
 Ruling on report-only checks (controller, 2026-11-27): a check whose algorithm appears only in secondary sources is
-not offered at all, not even as report only; the class is format only (F), and a report-only `hasValidCheckDigit()`
+not offered at all, not even as report only (the one exception is the Italian check in `EU\VatNumber`, which rests on the
+official text of [IT partita IVA](#it-partita-iva)); the class is format only (F), and a report-only `hasValidCheckDigit()`
 can come in a minor once an official text with the algorithm is read. This applies to `PL\Nip`, `PL\Regon`,
 `FR\Siren` and `FR\Siret`.
 
@@ -352,7 +353,7 @@ Companies House, "Uniform Resource Identifiers (URI) Customer Guide", version 1.
 The list dates from 2012 and is not complete today (prefixes created later are not in it), and `R0` carries a digit.
 
 Outcome: **F**: 8 characters `[0-9A-Z]{8}`: the guide lists `IP`, `SP`, `IC`, `SI`, `NP`, `NV`, `RC`, `SR`, `NR`, `NO` without a
-layout and letter-suffixed numbers such as `IP12345R` exist, so no finer shape is enforced; `prefix(): ?string` returns the
+layout and letter-suffixed numbers (an `IP` number ending in a letter, for example) may exist, so no finer shape is enforced; `prefix(): ?string` returns the
 leading one or two letters (null when the value starts with a digit) and is never checked against the 2012 list. No
 zero-padding.
 
@@ -377,7 +378,7 @@ GST Council, flyer "Registration under GST Law" (PDF of 2019-07-27),
 No official text with the check algorithm or with the fixed `Z` in position 14 was found (cbic-gst.gov.in and gst.gov.in
 results carry neither).
 
-Outcome: **F**: 15 characters `[0-9A-Z]`, positions 1-2 digits. `stateCode()`, `panPart()` (10 characters, string),
+Outcome: **F**: 15 characters `[0-9A-Z]`, positions 1-2 digits. `stateCode()`, `pan()` (10 characters, string),
 `entityCode()` (positions 13-14 as the flyer counts them). The `Z` and the state-code list are not enforced.
 
 ## IT partita IVA
@@ -585,6 +586,9 @@ Outcome: **E** for both. `Ogrn`: first digit 1 or 5; `Ogrnip`: first digit 3; ch
 >
 > KPP: 4-character tax office code, 2-character reason (digit or Latin capital letter), 3-character serial.
 
+Reading note: that `NNNN`, `PP` and `XXX` are digits in the INN-embedded KPP is this package's reading of "цифровой код"
+(ЕД-7-14/559@ п. 2), not verbatim text; п. 3 allows a letter only in `P`, which is what `Kpp` accepts.
+
 Outcome: **F** for both (same stance as vo-documents `RU\Inn`): `LegalEntityInn` 10 digits; `Kpp` `\d{4}[0-9A-Z]{2}\d{3}`.
 The PP numeric ranges are not enforced (letters are allowed and the ranges describe meanings, not a closed set).
 
@@ -620,20 +624,19 @@ No check digit is published. Outcome: **F**: 9 digits; `isAssignedPrefix()` repo
 |---|---|
 | `CN\UnifiedSocialCreditCode` | GB 32100-2015 full text unreachable (viewer needs a browser and a verification step) |
 | `EU\VatNumber` (all prefixes but IT) | VIES gives formats only; no national check read from an official text |
+| `FR\Siren`, `FR\Siret` | INSEE names a check digit, no algorithm; Luhn and the La Poste rule only in secondary sources |
 | `GB\CompanyNumber` | Companies House publishes no check digit; the prefix list is from 2012 |
 | `GB\VatNumber` | HMRC publishes no algorithm |
 | `IN\Gstin` | the check-sum algorithm is in no official text found |
 | `JP\QualifiedInvoiceIssuerNumber` | NTA validates only `T` + 13 digits; its own samples fail the 法人番号 check |
 | `MX\LegalEntityRfc` | SAT publishes the pattern, not the homoclave algorithm |
+| `PL\Nip` | no official text with the algorithm reached |
+| `PL\Regon` | the regulation names a check digit without the algorithm |
 | `RU\LegalEntityInn` | check "по алгоритму, определенному ФНС", unpublished |
 | `RU\Kpp` | no check character |
 | `US\Ein` | no check digit; prefixes change over time |
 
-| `FR\Siren`, `FR\Siret` | INSEE names a check digit, no algorithm; Luhn and the La Poste rule only in secondary sources |
-| `PL\Nip` | no official text with the algorithm reached |
-| `PL\Regon` | the regulation names a check digit without the algorithm |
-
-No class is report only (R) in 0.1.0.
+No class is purely report only (R) in 0.1.0. Two format-only classes carry a report-only method: `US\Ein::isAssignedPrefix()` (the IRS prefix table) and `EU\VatNumber::hasValidCheckDigit(): ?bool` (the Italian check; null for every other prefix); neither refuses a value.
 
 ## Left out
 

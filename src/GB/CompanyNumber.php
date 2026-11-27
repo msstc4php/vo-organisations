@@ -13,7 +13,7 @@ use Override;
 /**
  * UK Companies House company number: eight characters, digits and capital letters. Spaces are dropped and letters
  * uppercased; leading zeros are kept, a shorter value is refused, never padded. Branch F: the format only, because the
- * guide lists prefixes (`IP`, `SP`, ...) without a layout and letter-suffixed numbers such as `IP12345R` exist; the
+ * guide lists prefixes (`IP`, `SP`, ...) without a layout, so letter-suffixed numbers may exist; the
  * prefix is decoded by {@see self::prefix()} and never checked against the 2012 list.
  *
  * @see https://assets.publishing.service.gov.uk/media/5d08c0f340f0b6094a379078/uniformResourceIdentifiersCustomerGuide.pdf Companies House, URI Customer Guide v1.1

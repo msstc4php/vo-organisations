@@ -38,6 +38,11 @@ final class AbnTest extends TestCase
         self::assertTrue(Abn::fromParts('824753556')->equals(Abn::from('51824753556')));
     }
 
+    public function testFromPartsGivesCheckTenWhenTheSumIsAMultipleOf89(): void
+    {
+        self::assertSame('10000000032', (string) Abn::fromParts('000000032'));
+    }
+
     public function testAWrongCheckIsRefusedWithTheFixedMessage(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);

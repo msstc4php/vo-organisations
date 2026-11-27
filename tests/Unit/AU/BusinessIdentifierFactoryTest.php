@@ -15,6 +15,7 @@ use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
 use MSSTC4PHP\ValueObject\Organisations\Internal\WeightedSum;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 
@@ -64,6 +65,24 @@ final class BusinessIdentifierFactoryTest extends TestCase
         $this->expectExceptionMessage('Australian business identifier has an invalid format.');
 
         BusinessIdentifierFactory::fromString('123');
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function unfittingLengths(): iterable
+    {
+        yield 'ten digits' => ['5182475355'];
+        yield 'twelve digits' => ['518247535560'];
+    }
+
+    #[DataProvider('unfittingLengths')]
+    public function testATenOrTwelveDigitValueGetsTheSameFixedMessage(string $value): void
+    {
+        $this->expectException(InvalidOrganisationIdentifierException::class);
+        $this->expectExceptionMessage('Australian business identifier has an invalid format.');
+
+        BusinessIdentifierFactory::fromString($value);
     }
 
     public function testTryFromStringReturnsNullWhenNothingFits(): void
