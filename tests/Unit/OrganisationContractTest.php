@@ -13,6 +13,8 @@ use MSSTC4PHP\ValueObject\Organisations\CN\UnifiedSocialCreditCode;
 use MSSTC4PHP\ValueObject\Organisations\Exception\InvalidOrganisationIdentifierException;
 use MSSTC4PHP\ValueObject\Organisations\FR\Siren;
 use MSSTC4PHP\ValueObject\Organisations\FR\Siret;
+use MSSTC4PHP\ValueObject\Organisations\GB\CompanyNumber;
+use MSSTC4PHP\ValueObject\Organisations\GB\VatNumber;
 use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
 use PHPUnit\Framework\Attributes\CoversNothing;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -111,6 +113,8 @@ final class OrganisationContractTest extends TestCase
             Cnpj::class => ['12ABC34501DE35', '12ABC34501DE36'],
             Siren::class => ['732829320', '73282932'],
             Siret::class => ['73282932000074', '7328293200007'],
+            CompanyNumber::class => ['SC123456', '445790'],
+            VatNumber::class => ['123456789001', 'XI123456789'],
             Uid::class => ['CHE109322551', 'CHE109322552'],
             UnifiedSocialCreditCode::class => ['91350100M000100Y43', '91350100M000100Y4'],
         ];
