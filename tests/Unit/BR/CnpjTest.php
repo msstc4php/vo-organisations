@@ -10,6 +10,7 @@ use MSSTC4PHP\ValueObject\Organisations\Internal\CnpjCheckDigits;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
 use MSSTC4PHP\ValueObject\Organisations\Internal\WeightedSum;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Input::class)]
 #[UsesClass(Reason::class)]
 #[UsesClass(Rules::class)]
+#[UsesClass(Slice::class)]
 #[UsesClass(WeightedSum::class)]
 final class CnpjTest extends TestCase
 {
@@ -34,6 +36,11 @@ final class CnpjTest extends TestCase
         self::assertTrue($cnpj->isAlphanumeric());
         self::assertSame('12.ABC.345/01DE-35', $cnpj->formatted());
         self::assertSame((string) $cnpj, (string) Cnpj::from($cnpj->formatted()));
+    }
+
+    public function testSpacesAndMixedSeparatorsAreDropped(): void
+    {
+        self::assertSame('12ABC34501DE35', (string) Cnpj::from(' 12 abc.345 /01de - 35 '));
     }
 
     public function testANumericCnpjStaysValid(): void
@@ -67,7 +74,8 @@ final class CnpjTest extends TestCase
         yield 'empty' => [''];
         yield 'thirteen characters' => ['12ABC34501DE3'];
         yield 'fifteen characters' => ['12ABC34501DE355'];
-        yield 'letter in a check position' => ['12ABC34501DEA5'];
+        yield 'letter in position 13' => ['12ABC34501DEA5'];
+        yield 'letter in position 14' => ['12ABC34501DE3A'];
         yield 'underscore' => ['12_ABC34501DE35'];
         yield 'lower-case non-ASCII' => ['12ABC34501DÉ35'];
         yield 'trailing newline' => ["12ABC34501DE35\n"];

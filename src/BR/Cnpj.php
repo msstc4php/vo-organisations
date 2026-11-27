@@ -9,6 +9,7 @@ use MSSTC4PHP\ValueObject\Organisations\Internal\CnpjCheckDigits;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
 use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
 use Override;
 
@@ -50,7 +51,7 @@ final class Cnpj extends AbstractStringValueObject
      */
     public function root(): string
     {
-        return \str_pad(\substr($this->value, 0, 8), 8);
+        return Slice::of($this->value, 0, 8);
     }
 
     /**
@@ -58,7 +59,7 @@ final class Cnpj extends AbstractStringValueObject
      */
     public function order(): string
     {
-        return \str_pad(\substr($this->value, 8, 4), 4);
+        return Slice::of($this->value, 8, 4);
     }
 
     public function isAlphanumeric(): bool
