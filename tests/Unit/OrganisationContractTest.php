@@ -10,6 +10,7 @@ use MSSTC4PHP\ValueObject\Organisations\AU\Acn;
 use MSSTC4PHP\ValueObject\Organisations\BR\Cnpj;
 use MSSTC4PHP\ValueObject\Organisations\CH\Uid;
 use MSSTC4PHP\ValueObject\Organisations\CN\UnifiedSocialCreditCode;
+use MSSTC4PHP\ValueObject\Organisations\EU\VatNumber as EuVatNumber;
 use MSSTC4PHP\ValueObject\Organisations\Exception\InvalidOrganisationIdentifierException;
 use MSSTC4PHP\ValueObject\Organisations\FR\Siren;
 use MSSTC4PHP\ValueObject\Organisations\FR\Siret;
@@ -127,6 +128,7 @@ final class OrganisationContractTest extends TestCase
             Siret::class => ['73282932000074', '7328293200007'],
             CompanyNumber::class => ['SC123456', '445790'],
             VatNumber::class => ['123456789001', 'XI123456789'],
+            EuVatNumber::class => ['NL123456789B01', '123456789'],
             Ein::class => ['123456789', '12345678'],
             Uid::class => ['CHE109322551', 'CHE109322552'],
             UnifiedSocialCreditCode::class => ['91350100M000100Y43', '91350100M000100Y4'],

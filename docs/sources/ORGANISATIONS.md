@@ -33,7 +33,7 @@ can come in a minor once an official text with the algorithm is read. This appli
 | `BR\Cnpj::isHeadOffice()` | not built | [BR CNPJ](#br-cnpj) | 2026-11-27 10:22Z |
 | `CH\Uid` | E | [CH UID](#ch-uid) | 2026-11-27 10:34Z |
 | `CN\UnifiedSocialCreditCode` | F | [CN unified social credit code](#cn-unified-social-credit-code) | 2026-11-27 10:25Z |
-| `EU\VatNumber` | F (IT check enforced; `hasValidCheckDigit()` null for every other prefix) | [EU VAT number](#eu-vat-number-vies) | 2026-11-27 10:37Z |
+| `EU\VatNumber` | F (IT check reported by `hasValidCheckDigit()`, never refused; null for every other prefix) | [EU VAT number](#eu-vat-number-vies) | 2026-11-27 10:37Z |
 | `FR\Siren` | F | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 10:33Z |
 | `FR\Siret` | F | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 10:33Z |
 | `FR\Siret::hasValidCheckDigit()` (incl. SIREN `356000000`) | not built (F) | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 10:33Z |
@@ -304,8 +304,8 @@ Notes 2 ("The first digit following the prefix is always zero ('0').") and 3 ("T
 result of adding a leading zero to the (old) 9-digit format.") are attached to no row in the current data; the BE row
 shows both `0` and `1` as first digit, so `BE1…` is accepted.
 
-Outcome: **F** per prefix as in the table; the IT body is checked with the partita IVA rule (E, shared with
-`IT\PartitaIva`). `hasValidCheckDigit(): ?bool` returns null for every other prefix: no other national check was read
+Outcome: **F** per prefix as in the table; the IT body is checked with the partita IVA rule (shared with
+`IT\PartitaIva`) and reported only, never refused (owner ruling 2026-11-27 UTC). `hasValidCheckDigit(): ?bool` returns null for every other prefix: no other national check was read
 from an official text today (PL NIP: see [PL NIP](#pl-nip)).
 
 ## FR SIREN and SIRET

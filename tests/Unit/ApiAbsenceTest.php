@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace MSSTC4PHP\ValueObject\Organisations\Tests\Unit;
 
+use MSSTC4PHP\ValueObject\Organisations\EU\VatNumber;
 use MSSTC4PHP\ValueObject\Organisations\PL\Nip;
 use MSSTC4PHP\ValueObject\Organisations\PL\Regon;
 use MSSTC4PHP\ValueObject\Organisations\RU\Kpp;
@@ -23,7 +24,7 @@ final class ApiAbsenceTest extends TestCase
      */
     public static function absent(): iterable
     {
-        foreach ([Nip::class, Regon::class, LegalEntityInn::class, Kpp::class] as $class) {
+        foreach ([Nip::class, Regon::class, LegalEntityInn::class, Kpp::class, VatNumber::class] as $class) {
             yield $class . '::fromParts' => [$class, 'fromParts'];
         }
 
@@ -32,6 +33,7 @@ final class ApiAbsenceTest extends TestCase
         }
 
         yield Ogrnip::class . '::masked' => [Ogrnip::class, 'masked'];
+        yield VatNumber::class . '::masked' => [VatNumber::class, 'masked'];
     }
 
     /**
@@ -40,6 +42,6 @@ final class ApiAbsenceTest extends TestCase
     #[DataProvider('absent')]
     public function testTheMethodIsNotPartOfTheClass(string $class, string $method): void
     {
-        self::assertFalse((new ReflectionClass($class))->hasMethod($method));
+        self::assertFalse(new ReflectionClass($class)->hasMethod($method));
     }
 }
