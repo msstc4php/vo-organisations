@@ -3,8 +3,8 @@
 Every rule that `vo-organisations` enforces is quoted here from an official source: a regulator, a tax authority, a
 registry, a statistics office, a standards body, an official publication portal, or an unmodified Internet Archive
 copy of one of them. An aggregator is used only to find the official text, never as the authority. What could not be
-read is marked **unreachable** or **not confirmed**, with what was tried; such a rule is never enforced (the class is
-format only or report only).
+read is marked **unreachable** or **not confirmed**, with what was tried; such a rule is never enforced or reported (the class is
+format only).
 
 Branches: **E** = the check is enforced (a wrong check is refused; `fromParts()` computes it); **R** = report only
 (`hasValidCheckDigit(): bool`, the value is accepted whatever the check gives); **F** = format only (length and
@@ -13,37 +13,44 @@ character set, no check).
 Status words: **reached** (read the source text on the official host), **archive** (Internet Archive copy of an official
 page or file), **unreachable** (could not be read), **not confirmed** (only a secondary statement was found).
 
-Read date of every source below: 2026-11-27, between 09:40Z and 10:40Z (UTC). Quotes are verbatim; the English line
-under each quote is a translation.
+Read date of every source below: 2026-11-27, between 10:21Z and 10:40Z (UTC), all within Task 0; the Decision table
+gives the time per row. Nothing is carried over from the earlier research (`step9-research.md`): every section was
+fetched again in this task, including the "quote again" sources. Quotes are verbatim; the English line under each
+quote is a translation.
+
+Ruling on report-only checks (controller, 2026-11-27): a check whose algorithm appears only in secondary sources is
+not offered at all, not even as report only; the class is format only (F), and a report-only `hasValidCheckDigit()`
+can come in a minor once an official text with the algorithm is read. This applies to `PL\Nip`, `PL\Regon`,
+`FR\Siren` and `FR\Siret`.
 
 ## Decision table
 
 | Class | Branch | Section | Read (UTC) |
 |---|---|---|---|
-| `AU\Abn` | E | [AU ABN](#au-abn) | 2026-11-27 |
-| `AU\Acn` | E | [AU ACN](#au-acn) | 2026-11-27 |
-| `BR\Cnpj` | E | [BR CNPJ](#br-cnpj) | 2026-11-27 |
-| `BR\Cnpj::isHeadOffice()` | not built | [BR CNPJ](#br-cnpj) | 2026-11-27 |
-| `CH\Uid` | E | [CH UID](#ch-uid) | 2026-11-27 |
-| `CN\UnifiedSocialCreditCode` | F | [CN unified social credit code](#cn-unified-social-credit-code) | 2026-11-27 |
-| `EU\VatNumber` | F (IT check enforced; `hasValidCheckDigit()` null for every other prefix) | [EU VAT number](#eu-vat-number-vies) | 2026-11-27 |
-| `FR\Siren` | R | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 |
-| `FR\Siret` | R | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 |
-| `FR\Siret::hasValidCheckDigit()` for SIREN `356000000` | returns null | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 |
-| `GB\CompanyNumber` | F | [GB company number](#gb-company-number) | 2026-11-27 |
-| `GB\VatNumber` | F | [GB VAT number](#gb-vat-number) | 2026-11-27 |
-| `IN\Gstin` | F | [IN GSTIN](#in-gstin) | 2026-11-27 |
-| `IT\PartitaIva` | E | [IT partita IVA](#it-partita-iva) | 2026-11-27 |
-| `JP\CorporateNumber` | E | [JP corporate number](#jp-corporate-number) | 2026-11-27 |
-| `JP\QualifiedInvoiceIssuerNumber` | F (built) | [JP qualified invoice issuer number](#jp-qualified-invoice-issuer-number) | 2026-11-27 |
-| `MX\LegalEntityRfc` | F | [MX RFC of a legal entity](#mx-rfc-of-a-legal-entity) | 2026-11-27 |
-| `PL\Nip` | R | [PL NIP](#pl-nip) | 2026-11-27 |
-| `PL\Regon` | R | [PL REGON](#pl-regon) | 2026-11-27 |
-| `RU\Ogrn` | E | [RU OGRN and OGRNIP](#ru-ogrn-and-ogrnip) | 2026-11-27 |
-| `RU\Ogrnip` | E | [RU OGRN and OGRNIP](#ru-ogrn-and-ogrnip) | 2026-11-27 |
-| `RU\LegalEntityInn` | F | [RU INN of an organisation and KPP](#ru-inn-of-an-organisation-and-kpp) | 2026-11-27 |
-| `RU\Kpp` | F | [RU INN of an organisation and KPP](#ru-inn-of-an-organisation-and-kpp) | 2026-11-27 |
-| `US\Ein` | F | [US EIN](#us-ein) | 2026-11-27 |
+| `AU\Abn` | E | [AU ABN](#au-abn) | 2026-11-27 10:33Z |
+| `AU\Acn` | E | [AU ACN](#au-acn) | 2026-11-27 10:22Z |
+| `BR\Cnpj` | E | [BR CNPJ](#br-cnpj) | 2026-11-27 10:23Z |
+| `BR\Cnpj::isHeadOffice()` | not built | [BR CNPJ](#br-cnpj) | 2026-11-27 10:22Z |
+| `CH\Uid` | E | [CH UID](#ch-uid) | 2026-11-27 10:34Z |
+| `CN\UnifiedSocialCreditCode` | F | [CN unified social credit code](#cn-unified-social-credit-code) | 2026-11-27 10:25Z |
+| `EU\VatNumber` | F (IT check enforced; `hasValidCheckDigit()` null for every other prefix) | [EU VAT number](#eu-vat-number-vies) | 2026-11-27 10:37Z |
+| `FR\Siren` | F | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 10:33Z |
+| `FR\Siret` | F | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 10:33Z |
+| `FR\Siret::hasValidCheckDigit()` (incl. SIREN `356000000`) | not built (F) | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 10:33Z |
+| `GB\CompanyNumber` | F | [GB company number](#gb-company-number) | 2026-11-27 10:37Z |
+| `GB\VatNumber` | F | [GB VAT number](#gb-vat-number) | 2026-11-27 10:37Z |
+| `IN\Gstin` | F | [IN GSTIN](#in-gstin) | 2026-11-27 10:38Z |
+| `IT\PartitaIva` | E | [IT partita IVA](#it-partita-iva) | 2026-11-27 10:39Z |
+| `JP\CorporateNumber` | E | [JP corporate number](#jp-corporate-number) | 2026-11-27 10:36Z |
+| `JP\QualifiedInvoiceIssuerNumber` | F (built) | [JP qualified invoice issuer number](#jp-qualified-invoice-issuer-number) | 2026-11-27 10:33Z |
+| `MX\LegalEntityRfc` | F | [MX RFC of a legal entity](#mx-rfc-of-a-legal-entity) | 2026-11-27 10:36Z |
+| `PL\Nip` | F | [PL NIP](#pl-nip) | 2026-11-27 10:31Z |
+| `PL\Regon` | F | [PL REGON](#pl-regon) | 2026-11-27 10:29Z |
+| `RU\Ogrn` | E | [RU OGRN and OGRNIP](#ru-ogrn-and-ogrnip) | 2026-11-27 10:32Z |
+| `RU\Ogrnip` | E | [RU OGRN and OGRNIP](#ru-ogrn-and-ogrnip) | 2026-11-27 10:32Z |
+| `RU\LegalEntityInn` | F | [RU INN of an organisation and KPP](#ru-inn-of-an-organisation-and-kpp) | 2026-11-27 10:35Z |
+| `RU\Kpp` | F | [RU INN of an organisation and KPP](#ru-inn-of-an-organisation-and-kpp) | 2026-11-27 10:35Z |
+| `US\Ein` | F | [US EIN](#us-ein) | 2026-11-27 10:35Z |
 
 ## Summary
 
@@ -63,7 +70,7 @@ under each quote is a translation.
 | 法人番号 | NTA 「法人番号の構成」 | reached | 13 digits, check digit first, formula |
 | 登録番号 (invoice) | NTA invoice leaflet; NTA 公表システム Web-API 仕様書 | reached | `T` + 13 digits; individuals get a number that is not a 法人番号 |
 | RFC persona moral | SAT `tdCFDI.xsd` `t_RFC_PM` | archive (2026-10-31; live host answered 504) | 12 characters, pattern |
-| NIP | MF regulation of 23.02.1999 (forms only); MP 1995 poz. 766 | **not confirmed** (no official algorithm text reached) | 10 digits |
+| NIP | MF regulation of 23.02.1999 (forms only); MP 1995 poz. 766 | **not confirmed** (no official algorithm text reached) | 10 digits; format only |
 | REGON | Rozporządzenie RM z 30.11.2015, § 12 | archive (Dziennik Ustaw PDF) | 9 / 14 digits, last digit is a check digit; **no algorithm** |
 | ОГРН / ОГРНИП | Приказ Минфина № 165н от 30.10.2017, п. 7 | reached (official publication portal, scan) | 13 / 15 characters, first digit, mod 11 / mod 13 |
 | ИНН ЮЛ / КПП | Приказ ФНС № ЕД-7-14/559@ от 26.06.2025, п. 2-3 | reached (official publication portal, scan) | 10-digit INN, unpublished check; KPP `NNNNPPXXX` |
@@ -322,8 +329,9 @@ INSEE, "Numéro Siret", <https://www.insee.fr/fr/metadonnees/definition/c1841> (
 **Not confirmed:** INSEE names no algorithm. The Luhn formula and the La Poste exception (SIREN `356000000`, digit sum a
 multiple of 5) appear only in libraries and third-party validators (searched insee.fr on 2026-11-27).
 
-Outcome: **R** for both (Luhn, report only, as the plan fixes). For a SIRET whose SIREN is `356000000`,
-`hasValidCheckDigit()` returns **null**: no official text gives the rule. `siren()` and `nic()` follow INSEE's split.
+Outcome: **F** for both (ruling above): 9 / 14 digits, no `hasValidCheckDigit()`; the La Poste case (SIREN
+`356000000`) needs no special handling. `siren()` and `nic()` follow INSEE's split. A report-only Luhn check can come in
+a minor once an official text with the algorithm (and the La Poste rule) is read.
 
 ## GB company number
 
@@ -348,8 +356,8 @@ prefix is reported by `prefix(): ?string` and never checked against the 2012 lis
 
 Structure from the VIES table above (GB and XI rows, Commission, reached): `999 9999 99` (9 digits), `999 9999 99 999`
 ("Identifies branch traders"), `GD999` ("Identifies Government Departments"), `HA999` ("Identifies Health
-Authorities"). HMRC publishes no check algorithm that was found (HMRC manuals mention a modulus check without the
-algorithm).
+Authorities"). HMRC's own pages on VAT number forms were **not reached** in this task (not fetched); the structure rests
+on the Commission's VIES rows only, and no HMRC check algorithm is relied on.
 
 Outcome: **F**. Stored without `GB`.
 
@@ -400,8 +408,13 @@ The text that makes the partita IVA the same number was not read today: the Agen
 fiscale of enti (`agenziaentrate.gov.it/…/BrochureCF_Enti_mod.pdf`) answered 403 to curl and WebFetch. Check:
 `00743110157` passes art. 9, `00743110158` fails.
 
-Outcome: **E** (as the plan fixes). The accessor for digits 8-10 is the "codice identificativo della provincia" in
-art. 8 (art. 10 calls it the office); the class docblock should say so.
+Residual risk: the E branch rests on art. 8-9, which define the numeric codice fiscale of non-natural persons. The
+official text stating that the partita IVA is the same number (same structure and check) was **not read**: the
+Agenzia delle Entrate brochure answered 403 on 2026-11-27. If the partita IVA followed another rule, a valid number
+could be refused. The class docblock records this risk; the same rule backs the IT body check in `EU\VatNumber`.
+
+Outcome: **E** (as the plan fixes). `officeCode()` (controller ruling) returns digits 8-10; its docblock quotes both
+art. 8 ("codice identificativo della provincia") and art. 10 ("identificano l'ufficio").
 
 ## JP corporate number
 
@@ -476,8 +489,8 @@ copy of 2011-11-12) only sets the forms ("Określa się wzory formularzy zgłosz
 zarządzenie MF z 21 grudnia 1995 r. (MP Nr 68, poz. 766) has no usable archive copy (404). The weights
 `6 5 7 2 3 4 5 6 7` mod 11 appear only in secondary guides.
 
-Outcome: **R** (fallback): 10 digits; `hasValidCheckDigit()` reports the weighted mod 11 rule. `EU\VatNumber` gives null
-for `PL`.
+Outcome: **F** (ruling above): 10 digits, no `hasValidCheckDigit()`. A report-only check can come in a minor once an
+official text with the algorithm is read. `EU\VatNumber` gives null for `PL`.
 
 ## PL REGON
 
@@ -504,8 +517,9 @@ The regulation and its annexes (forms, character table) give **no algorithm**; t
 pages read. The weights (9 digits `8 9 2 3 4 5 6 7`, 14 digits `2 4 8 5 0 9 7 3 6 1 2 4 8`, mod 11, 10 → 0) appear only
 in secondary sources.
 
-Outcome: **R** (fallback): 9 or 14 digits; `isLocalUnit()` for 14 digits; `hasValidCheckDigit()` reports the
-secondary rule.
+Outcome: **F** (ruling above): 9 or 14 digits; `isLocalUnit()` for 14 digits; no `hasValidCheckDigit()`. The
+regulation confirms a check digit exists, so a report-only check can come in a minor once an official text with the
+algorithm is read.
 
 ## RU OGRN and OGRNIP
 
@@ -611,8 +625,11 @@ No check digit is published. Outcome: **F**: 9 digits; `isAssignedPrefix()` repo
 | `RU\Kpp` | no check character |
 | `US\Ein` | no check digit; prefixes change over time |
 
-Report only (R): `FR\Siren`, `FR\Siret` (INSEE gives no algorithm), `PL\Nip` (no official text reached), `PL\Regon`
-(the regulation names a check digit without the algorithm).
+| `FR\Siren`, `FR\Siret` | INSEE names a check digit, no algorithm; Luhn and the La Poste rule only in secondary sources |
+| `PL\Nip` | no official text with the algorithm reached |
+| `PL\Regon` | the regulation names a check digit without the algorithm |
+
+No class is report only (R) in 0.1.0.
 
 ## Left out
 
