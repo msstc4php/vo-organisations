@@ -49,7 +49,7 @@ final class RegistrationNumberFactoryTest extends TestCase
     public function testTheChosenClassStillEnforcesItsOwnRules(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('OGRN has a wrong check digit.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('OGRN has a wrong check digit.', '/') . '\z/');
 
         RegistrationNumberFactory::fromString('1027700132196');
     }

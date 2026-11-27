@@ -63,7 +63,7 @@ final class RegonTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('REGON has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('REGON has an invalid format.', '/') . '\z/');
 
         Regon::from($value);
     }

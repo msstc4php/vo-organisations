@@ -60,7 +60,7 @@ final class GstinTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('GSTIN has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('GSTIN has an invalid format.', '/') . '\z/');
 
         Gstin::from($value);
     }

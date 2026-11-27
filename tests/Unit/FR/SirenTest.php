@@ -58,7 +58,7 @@ final class SirenTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('SIREN has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('SIREN has an invalid format.', '/') . '\z/');
 
         Siren::from($value);
     }

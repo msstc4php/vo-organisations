@@ -68,7 +68,7 @@ final class VatNumberTest extends TestCase
         self::assertSame(\strtr($valid, [' ' => '']), (string) VatNumber::from($valid));
 
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('EU VAT number has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('EU VAT number has an invalid format.', '/') . '\z/');
 
         VatNumber::from($invalid);
     }
@@ -163,7 +163,7 @@ final class VatNumberTest extends TestCase
     public function testRefusals(string $value, string $message): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage($message);
+        $this->expectExceptionMessageMatches('/\A' . preg_quote($message, '/') . '\z/');
 
         VatNumber::from($value);
     }

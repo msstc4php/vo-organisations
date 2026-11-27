@@ -61,7 +61,7 @@ final class CnpjTest extends TestCase
     public function testAWrongCheckIsRefusedWithTheFixedMessage(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('CNPJ has a wrong check digit.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('CNPJ has a wrong check digit.', '/') . '\z/');
 
         Cnpj::from('12ABC34501DE36');
     }
@@ -114,7 +114,7 @@ final class CnpjTest extends TestCase
     public function testFromPartsRefusesMalformedParts(string $root, string $order): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('CNPJ has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('CNPJ has an invalid format.', '/') . '\z/');
 
         Cnpj::fromParts($root, $order);
     }

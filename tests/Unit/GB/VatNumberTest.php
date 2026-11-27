@@ -82,7 +82,7 @@ final class VatNumberTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('UK VAT number has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('UK VAT number has an invalid format.', '/') . '\z/');
 
         VatNumber::from($value);
     }

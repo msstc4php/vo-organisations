@@ -80,7 +80,7 @@ in 0.1.0 is purely R.
 | `EU\VatNumber` | VIES, "VAT identification number structure" | F | prefix + national body per Member State; `countryPrefix()`, `country()`, `nationalNumber()`, `hasValidCheckDigit(): ?bool` (Italian check reported, never refused; null for every other prefix) |
 | `FR\Siren` | INSEE c2047 | F | 9 digits; `formatted()` `732 829 320` |
 | `FR\Siret` | INSEE c1841 | F | 14 digits; `siren()`, `nic()`, `formatted()` `732 829 320 00074` |
-| `GB\CompanyNumber` | Companies House, URI Customer Guide | F | 8 characters `[0-9A-Z]`, leading zeros kept; `prefix(): ?string` decodes the 1-2 leading letters, never checked against the 2012 list |
+| `GB\CompanyNumber` | Companies House, URI Customer Guide | F | 8 characters `[0-9A-Z]`, leading zeros kept; `prefix(): ?string` returns the first two characters when the number starts with a letter (`R0` included), else null; never checked against the 2012 list |
 | `GB\VatNumber` | VIES (GB and XI rows) | F | 9 or 12 digits, `GD`/`HA` + 3 digits, stored without `GB`; `isBranchTraderNumber()`, `isGovernmentDepartment()`, `isHealthAuthority()` |
 | `IN\Gstin` | GST Council flyer | F | 15 characters; `stateCode()`, `pan()`, `entityCode()` |
 | `IT\PartitaIva` | DM 23.12.1976 art. 8-9 | E | 11 digits, leading zeros kept; `fromParts($serialNumber, $officeCode)`, `serialNumber()`, `officeCode()` |
@@ -106,7 +106,7 @@ only, uppercases ASCII letters, and refuses anything else. A value of the wrong 
 
 | Class | Also stripped | Canonical |
 |---|---|---|
-| `AU\Abn`, `AU\Acn`, `FR\*`, `GB\*`, `IN\Gstin`, `IT\PartitaIva`, `RU\*` | spaces only (`GB\VatNumber` also a leading `GB`) | digits / characters |
+| `AU\Abn`, `AU\Acn`, `FR\*`, `GB\*`, `IN\Gstin`, `IT\PartitaIva`, `PL\Regon`, `CN\UnifiedSocialCreditCode`, `RU\*` | spaces only (`GB\VatNumber` also a leading `GB`) | digits / characters |
 | `BR\Cnpj` | `.`, `/`, `-` | `12ABC34501DE35` |
 | `CH\Uid` | `-`, `.` | `CHE109322551` |
 | `EU\VatNumber` | `.`, `-` | `DE123456789` |

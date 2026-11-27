@@ -51,7 +51,7 @@ final class LegalEntityInnTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Russian legal-entity INN has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Russian legal-entity INN has an invalid format.', '/') . '\z/');
 
         LegalEntityInn::from($value);
     }

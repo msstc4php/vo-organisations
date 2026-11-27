@@ -58,7 +58,7 @@ final class QualifiedInvoiceIssuerNumberTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Japanese qualified invoice issuer number has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Japanese qualified invoice issuer number has an invalid format.', '/') . '\z/');
 
         QualifiedInvoiceIssuerNumber::from($value);
     }

@@ -6,6 +6,8 @@ namespace MSSTC4PHP\ValueObject\Organisations\RU;
 
 use MSSTC4PHP\ValueObject\Organisations\Exception\InvalidOrganisationIdentifierException;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
 
 /**
  * Picks the class by length alone: 13 characters are an {@see Ogrn}, 15 an {@see Ogrnip}, 10 a {@see LegalEntityInn},
@@ -15,7 +17,7 @@ use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
  */
 final class RegistrationNumberFactory
 {
-    private const string REFUSAL = 'Russian registration number fits no class (OGRN 13, OGRNIP 15, legal-entity INN 10, KPP 9 characters); a person\'s INN is msstc4php/vo-documents RU\Inn.';
+    private const string TYPE = 'Russian registration number';
 
     private function __construct()
     {
@@ -26,12 +28,14 @@ final class RegistrationNumberFactory
      */
     public static function fromString(string $value): Ogrn|Ogrnip|LegalEntityInn|Kpp
     {
-        return match (\strlen(Input::compact($value, ''))) {
-            13 => Ogrn::from($value),
-            15 => Ogrnip::from($value),
-            10 => LegalEntityInn::from($value),
-            9 => Kpp::from($value),
-            default => throw new InvalidOrganisationIdentifierException(self::REFUSAL),
+        $compact = Input::compact($value, '');
+
+        return match (\strlen($compact)) {
+            13 => Ogrn::from($compact),
+            15 => Ogrnip::from($compact),
+            10 => LegalEntityInn::from($compact),
+            9 => Kpp::from($compact),
+            default => throw Rules::fail(self::TYPE, Reason::FITS_NO_CLASS),
         };
     }
 

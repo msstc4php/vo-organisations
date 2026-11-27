@@ -1,5 +1,7 @@
 # Known issues
 
+- ABN: ABR step 1 subtracts 1 from the first digit, which has no result for 0, so a first digit 0 is refused as
+  `WRONG_CHECK_DIGIT` (`AbnCheckDigits::isValid`); `fromParts()` always yields 10-98 in front.
 - ACN: ASIC's live page no longer carries the algorithm; read from the Internet Archive copy of 2022-11-10.
 - CNPJ: the RFB FAQ is silent on remainder 0 or 1; the ADE COFIS 41/2017 text and the FAQ weights agree on DV 0 (see
   the CNPJ section). FAQ q. 25: `0001` stops being a permanent head-office marker, so no `isHeadOffice()`.
@@ -18,4 +20,4 @@
   `MAX_LENGTH` counts characters.
 - RU OGRN/OGRNIP: only п. 7 of Минфин 165н (a scan on the official portal) gives the mod 11 / mod 13 rule.
 - Infection reports equivalent mutants in `Input::compact` (`' ' . $separators` order), `WeightedSum::of` and
-  `Remainder::of` (`max(0, ...)`), and the open-ended `substr` in `formatted()` of Abn and Acn.
+  `Remainder::of` (`max(0, ...)`).

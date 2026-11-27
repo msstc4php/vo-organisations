@@ -18,7 +18,7 @@ use Override;
  * VAT identification number of a VIES Member State: the two-letter prefix and the national body, stored together
  * without separators. Greece is `EL` and Northern Ireland `XI`; `GR`, `GB` and a number without a prefix are refused
  * (a bare number is ambiguous, so none is guessed). Spaces, `.` and `-` are dropped. Branch F: the shape of the VIES
- * table only; {@see hasValidCheckDigit()} reports the Italian check and is null for every other prefix. A UK number is
+ * table only; {@see self::hasValidCheckDigit()} reports the Italian check and is null for every other prefix. A UK number is
  * `GB\VatNumber`.
  *
  * @see https://ec.europa.eu/taxation_customs/vies/ Commission, VIES "VAT identification number structure"

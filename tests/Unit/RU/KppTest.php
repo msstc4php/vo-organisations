@@ -57,7 +57,7 @@ final class KppTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('KPP has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('KPP has an invalid format.', '/') . '\z/');
 
         Kpp::from($value);
     }

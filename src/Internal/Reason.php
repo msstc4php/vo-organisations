@@ -23,6 +23,8 @@ final class Reason
 
     public const string UNKNOWN_PREFIX = 'has an unknown country prefix';
 
+    public const string FITS_NO_CLASS = 'fits no class (OGRN 13, OGRNIP 15, legal-entity INN 10, KPP 9 characters); a person\'s INN is msstc4php/vo-documents RU\Inn';
+
     private function __construct()
     {
     }

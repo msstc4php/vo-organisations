@@ -8,3 +8,5 @@
   (`hasValidCheckDigit` on F classes, `fromParts` where no check exists).
 - Tool configs are byte-identical to bundle-standard `php84` templates; never edit them.
 - Infection: `--threads=8`, never `make infection`.
+
+- Refusal tests assert the exact message (`expectExceptionMessageMatches` with `\A...\z`); `OrganisationContractTest` rows list one refused sample per reason for the no-leak check. Every refusal, the RU factory's included, goes through `Rules::fail()` with a `Reason`.

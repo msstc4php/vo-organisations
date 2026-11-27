@@ -58,7 +58,7 @@ final class SiretTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('SIRET has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('SIRET has an invalid format.', '/') . '\z/');
 
         Siret::from($value);
     }

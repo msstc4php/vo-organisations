@@ -72,8 +72,8 @@ final class Cnpj extends AbstractStringValueObject
      */
     public function formatted(): string
     {
-        return \substr($this->value, 0, 2) . '.' . \substr($this->value, 2, 3) . '.'
-            . \substr($this->value, 5, 3) . '/' . \substr($this->value, 8, 4) . '-' . \substr($this->value, 12);
+        return Slice::of($this->value, 0, 2) . '.' . Slice::of($this->value, 2, 3) . '.'
+            . Slice::of($this->value, 5, 3) . '/' . Slice::of($this->value, 8, 4) . '-' . Slice::of($this->value, 12);
     }
 
     #[Override]

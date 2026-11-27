@@ -41,7 +41,7 @@ final class PartitaIvaTest extends TestCase
     public function testAWrongCheckIsRefused(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('partita IVA has a wrong check digit.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('partita IVA has a wrong check digit.', '/') . '\z/');
 
         PartitaIva::from('00743110158');
     }
@@ -64,7 +64,7 @@ final class PartitaIvaTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('partita IVA has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('partita IVA has an invalid format.', '/') . '\z/');
 
         PartitaIva::from($value);
     }
@@ -87,7 +87,7 @@ final class PartitaIvaTest extends TestCase
     public function testFromPartsRefusesMalformedParts(string $serial, string $office): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('partita IVA has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('partita IVA has an invalid format.', '/') . '\z/');
 
         PartitaIva::fromParts($serial, $office);
     }

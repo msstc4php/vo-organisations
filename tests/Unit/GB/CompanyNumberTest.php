@@ -9,6 +9,7 @@ use MSSTC4PHP\ValueObject\Organisations\GB\CompanyNumber;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -18,6 +19,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Input::class)]
 #[UsesClass(Reason::class)]
 #[UsesClass(Rules::class)]
+#[UsesClass(Slice::class)]
 final class CompanyNumberTest extends TestCase
 {
     public function testLeadingZerosAreKeptAndThereIsNoPrefix(): void
@@ -36,11 +38,12 @@ final class CompanyNumberTest extends TestCase
         self::assertSame('SC', $number->prefix());
     }
 
-    public function testThePrefixStopsAtTheFirstDigit(): void
+    public function testThePrefixIsTheFirstTwoCharactersWhenTheNumberStartsWithALetter(): void
     {
-        $number = CompanyNumber::from('R0001234');
-
-        self::assertSame('R', $number->prefix());
+        self::assertSame('R0', CompanyNumber::from('R0123456')->prefix());
+        self::assertSame('SC', CompanyNumber::from('SC123456')->prefix());
+        self::assertSame('IP', CompanyNumber::from('IP12345R')->prefix());
+        self::assertNull(CompanyNumber::from('01234567')->prefix());
     }
 
     public function testLetterSuffixedAndOtherLayoutsAreAccepted(): void
@@ -77,7 +80,7 @@ final class CompanyNumberTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('UK company number has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('UK company number has an invalid format.', '/') . '\z/');
 
         CompanyNumber::from($value);
     }

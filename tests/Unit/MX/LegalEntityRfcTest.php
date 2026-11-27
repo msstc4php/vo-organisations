@@ -70,7 +70,7 @@ final class LegalEntityRfcTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('legal-entity RFC has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('legal-entity RFC has an invalid format.', '/') . '\z/');
 
         LegalEntityRfc::from($value);
     }

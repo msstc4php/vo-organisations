@@ -57,6 +57,6 @@ file in the same commit. Built branches: E `AU\Abn`, `AU\Acn`, `BR\Cnpj`, `CH\Ui
 - No zero padding: a 7-digit company number or a 10-digit partita IVA is refused.
 - `BR\Cnpj` has no `isHeadOffice()` (RFB FAQ q. 25). `PL\Nip`, `PL\Regon`, `FR\Siren`, `FR\Siret`, `RU\LegalEntityInn`,
   `RU\Kpp`, `US\Ein` and `CN\UnifiedSocialCreditCode` are format only. `GB\CompanyNumber` accepts any 8 alphanumerics;
-  `prefix()` decodes the 1-2 leading letters.
+  `prefix()` returns the first two characters of a letter-led number (`R0` included), else null.
 - `JP\QualifiedInvoiceIssuerNumber` is built F: NTA's own sample numbers fail the corporate-number check.
 - Never-refuse rule: a value accepted once stays accepted; a newly sourced check is a `hasValid...()`.

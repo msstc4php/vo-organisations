@@ -36,13 +36,13 @@ use ReflectionClass;
 
 /**
  * The contract every organisation value object keeps. Each class adds one row: the class, its longest accepted value
- * and a value it refuses.
+ * and samples it refuses, one per refusal reason it can give.
  */
 #[CoversNothing]
 final class OrganisationContractTest extends TestCase
 {
     /**
-     * @return iterable<string, array{class-string<AbstractStringValueObject>|null, string, string}>
+     * @return iterable<string, array{class-string<AbstractStringValueObject>|null, string, list<string>}>
      */
     public static function classes(): iterable
     {
@@ -53,7 +53,7 @@ final class OrganisationContractTest extends TestCase
         }
 
         if ($rows === []) {
-            yield 'no organisation class yet' => [null, '', ''];
+            yield 'no organisation class yet' => [null, '', []];
         }
     }
 
@@ -67,9 +67,10 @@ final class OrganisationContractTest extends TestCase
 
     /**
      * @param class-string<AbstractStringValueObject>|null $class
+     * @param list<string> $refused
      */
     #[DataProvider('classes')]
-    public function testTheClassIsFinalAndStringBacked(?string $class, string $longest, string $refused): void
+    public function testTheClassIsFinalAndStringBacked(?string $class, string $longest, array $refused): void
     {
         $reflection = new ReflectionClass($this->registered($class));
 
@@ -79,18 +80,20 @@ final class OrganisationContractTest extends TestCase
 
     /**
      * @param class-string<AbstractStringValueObject>|null $class
+     * @param list<string> $refused
      */
     #[DataProvider('classes')]
-    public function testMaxLengthIsTheLongestSampleLength(?string $class, string $longest, string $refused): void
+    public function testMaxLengthIsTheLongestSampleLength(?string $class, string $longest, array $refused): void
     {
         self::assertSame(\mb_strlen($longest), \constant($this->registered($class) . '::MAX_LENGTH'));
     }
 
     /**
      * @param class-string<AbstractStringValueObject>|null $class
+     * @param list<string> $refused
      */
     #[DataProvider('classes')]
-    public function testTheValueSurvivesSerialization(?string $class, string $longest, string $refused): void
+    public function testTheValueSurvivesSerialization(?string $class, string $longest, array $refused): void
     {
         $value = $this->registered($class)::from($longest);
 
@@ -99,50 +102,55 @@ final class OrganisationContractTest extends TestCase
 
     /**
      * @param class-string<AbstractStringValueObject>|null $class
+     * @param list<string> $refused
      */
     #[DataProvider('classes')]
-    public function testTheRefusalCarriesNoPartOfTheInput(?string $class, string $longest, string $refused): void
+    public function testTheRefusalCarriesNoPartOfTheInput(?string $class, string $longest, array $refused): void
     {
-        try {
-            $this->registered($class)::from($refused);
-            self::fail('The refused sample was accepted.');
-        } catch (InvalidOrganisationIdentifierException $e) {
-            self::assertStringNotContainsString($refused, $e->getMessage());
+        $registered = $this->registered($class);
 
-            for ($i = 0; $i + 3 <= \strlen($refused); $i++) {
-                self::assertStringNotContainsString(\substr($refused, $i, 3), $e->getMessage());
+        foreach ($refused as $sample) {
+            try {
+                $registered::from($sample);
+                self::fail('The refused sample was accepted.');
+            } catch (InvalidOrganisationIdentifierException $e) {
+                self::assertStringNotContainsString($sample, $e->getMessage());
+
+                for ($i = 0; $i + 3 <= \strlen($sample); $i++) {
+                    self::assertStringNotContainsString(\substr($sample, $i, 3), $e->getMessage());
+                }
             }
         }
     }
 
     /**
-     * @return array<class-string<AbstractStringValueObject>, array{non-empty-string, non-empty-string}> class => [longest accepted sample, refused sample]
+     * @return array<class-string<AbstractStringValueObject>, array{non-empty-string, list<non-empty-string>}> class => [longest accepted sample, refused samples covering every reason]
      */
     private static function rows(): array
     {
         return [
-            Abn::class => ['51824753556', '51824753557'],
-            Acn::class => ['000000019', '000000018'],
-            Cnpj::class => ['12ABC34501DE35', '12ABC34501DE36'],
-            Siren::class => ['732829320', '73282932'],
-            Siret::class => ['73282932000074', '7328293200007'],
-            CompanyNumber::class => ['SC123456', '445790'],
-            VatNumber::class => ['123456789001', 'XI123456789'],
-            EuVatNumber::class => ['NL123456789B01', '123456789'],
-            Ein::class => ['123456789', '12345678'],
-            Uid::class => ['CHE109322551', 'CHE109322552'],
-            UnifiedSocialCreditCode::class => ['91350100M000100Y43', '91350100M000100Y4'],
-            Gstin::class => ['27AAPFU0939F1ZV', '27AAPFU0939F1Z'],
-            PartitaIva::class => ['00743110157', '00743110158'],
-            CorporateNumber::class => ['7000012050002', '8000012050002'],
-            QualifiedInvoiceIssuerNumber::class => ['T7000012050002', '7000012050002'],
-            LegalEntityRfc::class => ['ÑAB010101AB1', 'ABC010101AB'],
-            Nip::class => ['1234563218', '123456321'],
-            Regon::class => ['12345678512347', '12345678'],
-            Ogrn::class => ['1027700132195', '1027700132196'],
-            Ogrnip::class => ['304500116000157', '304500116000158'],
-            LegalEntityInn::class => ['7707083893', '770708389'],
-            Kpp::class => ['7736AB001', '77360100'],
+            Abn::class => ['51824753556', ['51824753557', '04000000005', '5182475355']],
+            Acn::class => ['000000019', ['000000018', '00000001']],
+            Cnpj::class => ['12ABC34501DE35', ['12ABC34501DE36', '12ABC34501DE3']],
+            Siren::class => ['732829320', ['73282932', '73282932X']],
+            Siret::class => ['73282932000074', ['7328293200007', '7328293200007X']],
+            CompanyNumber::class => ['SC123456', ['445790', 'SC12345X-']],
+            VatNumber::class => ['123456789001', ['XI123456789', '12345']],
+            EuVatNumber::class => ['NL123456789B01', ['123456789', 'GR123456789', 'DEDE123456789']],
+            Ein::class => ['123456789', ['12345678', '12-345678X']],
+            Uid::class => ['CHE109322551', ['CHE109322552', 'CHE100000160', 'CHE10932255']],
+            UnifiedSocialCreditCode::class => ['91350100M000100Y43', ['91350100M000100Y4', '91350100M000100Y43X']],
+            Gstin::class => ['27AAPFU0939F1ZV', ['27AAPFU0939F1Z', '27AAPFU0939F1ZVV']],
+            PartitaIva::class => ['00743110157', ['00743110158', '0074311015']],
+            CorporateNumber::class => ['7000012050002', ['8000012050002', '700001205000']],
+            QualifiedInvoiceIssuerNumber::class => ['T7000012050002', ['7000012050002', 'T700001205000']],
+            LegalEntityRfc::class => ['ÑAB010101AB1', ['ABC010101AB', 'ABC010101AB12']],
+            Nip::class => ['1234563218', ['123456321', '12345632189']],
+            Regon::class => ['12345678512347', ['12345678', '123456785123']],
+            Ogrn::class => ['1027700132195', ['1027700132196', '102770013219']],
+            Ogrnip::class => ['304500116000157', ['304500116000158', '30450011600015']],
+            LegalEntityInn::class => ['7707083893', ['770708389', '77070838931']],
+            Kpp::class => ['7736AB001', ['77360100', '7736AB0011']],
         ];
     }
 

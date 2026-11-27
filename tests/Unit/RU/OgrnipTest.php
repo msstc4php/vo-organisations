@@ -50,7 +50,7 @@ final class OgrnipTest extends TestCase
     public function testAWrongCheckIsRefused(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('OGRNIP has a wrong check digit.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('OGRNIP has a wrong check digit.', '/') . '\z/');
 
         Ogrnip::from('304500116000158');
     }
@@ -73,7 +73,7 @@ final class OgrnipTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('OGRNIP has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('OGRNIP has an invalid format.', '/') . '\z/');
 
         Ogrnip::from($value);
     }
@@ -94,7 +94,7 @@ final class OgrnipTest extends TestCase
     public function testFromPartsRefusesAMalformedBody(string $body): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('OGRNIP has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('OGRNIP has an invalid format.', '/') . '\z/');
 
         Ogrnip::fromParts($body);
     }

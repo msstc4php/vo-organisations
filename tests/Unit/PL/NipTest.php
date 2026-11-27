@@ -54,7 +54,7 @@ final class NipTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('NIP has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('NIP has an invalid format.', '/') . '\z/');
 
         Nip::from($value);
     }

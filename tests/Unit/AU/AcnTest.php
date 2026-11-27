@@ -10,6 +10,7 @@ use MSSTC4PHP\ValueObject\Organisations\Internal\AcnCheckDigit;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
 use MSSTC4PHP\ValueObject\Organisations\Internal\WeightedSum;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Input::class)]
 #[UsesClass(Reason::class)]
 #[UsesClass(Rules::class)]
+#[UsesClass(Slice::class)]
 #[UsesClass(WeightedSum::class)]
 final class AcnTest extends TestCase
 {
@@ -58,7 +60,7 @@ final class AcnTest extends TestCase
     public function testAWrongCheckIsRefusedWithTheFixedMessage(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('ACN has a wrong check digit.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('ACN has a wrong check digit.', '/') . '\z/');
 
         Acn::from('000000018');
     }
@@ -80,7 +82,7 @@ final class AcnTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('ACN has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('ACN has an invalid format.', '/') . '\z/');
 
         Acn::from($value);
     }
@@ -101,7 +103,7 @@ final class AcnTest extends TestCase
     public function testFromPartsRefusesAMalformedBody(string $body): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('ACN has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('ACN has an invalid format.', '/') . '\z/');
 
         Acn::fromParts($body);
     }

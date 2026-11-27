@@ -8,6 +8,7 @@ use MSSTC4PHP\ValueObject\Organisations\Exception\InvalidOrganisationIdentifierE
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
 use MSSTC4PHP\ValueObject\Organisations\Internal\UidCheckDigit;
 use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
 use Override;
@@ -56,8 +57,8 @@ final class Uid extends AbstractStringValueObject
      */
     public function formatted(): string
     {
-        return self::PREFIX . '-' . \substr($this->value, 3, 3) . '.' . \substr($this->value, 6, 3) . '.'
-            . \substr($this->value, 9);
+        return self::PREFIX . '-' . Slice::of($this->value, 3, 3) . '.' . Slice::of($this->value, 6, 3) . '.'
+            . Slice::of($this->value, 9);
     }
 
     #[Override]

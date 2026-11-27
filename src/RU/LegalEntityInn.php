@@ -26,7 +26,7 @@ final class LegalEntityInn extends AbstractStringValueObject
     private const string TYPE = 'Russian legal-entity INN';
 
     /**
-     * @return non-empty-string the code of the regional tax authority (positions 1-2)
+     * @return non-empty-string the code of the regional tax authority (positions 1-2); for a foreign organisation (`9909...`) positions 1-4 together are an FNS index
      */
     public function taxAuthorityRegionCode(): string
     {

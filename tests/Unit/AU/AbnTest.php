@@ -10,6 +10,7 @@ use MSSTC4PHP\ValueObject\Organisations\Internal\AbnCheckDigits;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
 use MSSTC4PHP\ValueObject\Organisations\Internal\WeightedSum;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -21,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Input::class)]
 #[UsesClass(Reason::class)]
 #[UsesClass(Rules::class)]
+#[UsesClass(Slice::class)]
 #[UsesClass(WeightedSum::class)]
 final class AbnTest extends TestCase
 {
@@ -46,9 +48,17 @@ final class AbnTest extends TestCase
     public function testAWrongCheckIsRefusedWithTheFixedMessage(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('ABN has a wrong check digit.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('ABN has a wrong check digit.', '/') . '\z/');
 
         Abn::from('51824753557');
+    }
+
+    public function testAFirstDigitZeroIsRefusedAsAWrongCheckDigit(): void
+    {
+        $this->expectException(InvalidOrganisationIdentifierException::class);
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('ABN has a wrong check digit.', '/') . '\z/');
+
+        Abn::from('04000000005');
     }
 
     /**
@@ -68,7 +78,7 @@ final class AbnTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('ABN has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('ABN has an invalid format.', '/') . '\z/');
 
         Abn::from($value);
     }
@@ -89,7 +99,7 @@ final class AbnTest extends TestCase
     public function testFromPartsRefusesAMalformedBody(string $body): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('ABN has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('ABN has an invalid format.', '/') . '\z/');
 
         Abn::fromParts($body);
     }

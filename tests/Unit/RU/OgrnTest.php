@@ -55,7 +55,7 @@ final class OgrnTest extends TestCase
     public function testAWrongCheckIsRefused(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('OGRN has a wrong check digit.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('OGRN has a wrong check digit.', '/') . '\z/');
 
         Ogrn::from('1027700132196');
     }
@@ -79,7 +79,7 @@ final class OgrnTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('OGRN has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('OGRN has an invalid format.', '/') . '\z/');
 
         Ogrn::from($value);
     }
@@ -102,7 +102,7 @@ final class OgrnTest extends TestCase
     public function testFromPartsRefusesAMalformedBody(string $body): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('OGRN has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('OGRN has an invalid format.', '/') . '\z/');
 
         Ogrn::fromParts($body);
     }

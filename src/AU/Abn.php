@@ -9,12 +9,13 @@ use MSSTC4PHP\ValueObject\Organisations\Internal\AbnCheckDigits;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
 use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
 use Override;
 
 /**
  * Australian Business Number: eleven digits, the two leading ones a check (modulus 89). Spaces are dropped; stored as
- * eleven digits. Branch E: a wrong check is refused.
+ * eleven digits. Branch E: a wrong check is refused, a first digit 0 included.
  *
  * @see https://abr.business.gov.au/Help/AbnFormat ABR, "Format of the ABN"
  * @see https://github.com/msstc4php/vo-organisations/blob/main/docs/sources/ORGANISATIONS.md "AU ABN"
@@ -45,8 +46,8 @@ final class Abn extends AbstractStringValueObject
      */
     public function formatted(): string
     {
-        return \substr($this->value, 0, 2) . ' ' . \substr($this->value, 2, 3) . ' '
-            . \substr($this->value, 5, 3) . ' ' . \substr($this->value, 8);
+        return Slice::of($this->value, 0, 2) . ' ' . Slice::of($this->value, 2, 3) . ' '
+            . Slice::of($this->value, 5, 3) . ' ' . Slice::of($this->value, 8);
     }
 
     #[Override]

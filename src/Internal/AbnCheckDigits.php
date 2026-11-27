@@ -8,7 +8,7 @@ use LogicException;
 
 /**
  * The two leading check digits of an Australian Business Number: with the first digit reduced by 1 and the weights
- * `10 1 3 5 7 9 11 13 15 17 19`, the sum is divisible by 89.
+ * `10 1 3 5 7 9 11 13 15 17 19`, the sum is divisible by 89; a first digit 0 has no reduced digit and is never valid.
  *
  * @see docs/sources/ORGANISATIONS.md "AU ABN"
  *
@@ -44,7 +44,7 @@ final class AbnCheckDigits
 
     public static function isValid(string $value): bool
     {
-        if (\preg_match('/\A[0-9]{11}\z/', $value) !== 1) {
+        if (\preg_match('/\A[1-9][0-9]{10}\z/', $value) !== 1) {
             return false;
         }
 

@@ -40,7 +40,7 @@ final class CorporateNumberTest extends TestCase
     public function testAWrongCheckIsRefused(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Japanese corporate number has a wrong check digit.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Japanese corporate number has a wrong check digit.', '/') . '\z/');
 
         CorporateNumber::from('8000012050002');
     }
@@ -63,7 +63,7 @@ final class CorporateNumberTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Japanese corporate number has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Japanese corporate number has an invalid format.', '/') . '\z/');
 
         CorporateNumber::from($value);
     }
@@ -84,7 +84,7 @@ final class CorporateNumberTest extends TestCase
     public function testFromPartsRefusesAMalformedBase(string $base): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Japanese corporate number has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Japanese corporate number has an invalid format.', '/') . '\z/');
 
         CorporateNumber::fromParts($base);
     }

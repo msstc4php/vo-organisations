@@ -7,6 +7,7 @@ namespace MSSTC4PHP\ValueObject\Organisations\GB;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
 use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
 use Override;
 
@@ -27,15 +28,16 @@ final class CompanyNumber extends AbstractStringValueObject
     private const string TYPE = 'UK company number';
 
     /**
-     * @return non-empty-string|null the one or two leading letters, null when the number starts with a digit
+     * @return non-empty-string|null the first two characters (every Companies House prefix has two, `R0` included),
+     *                               null when the number starts with a digit
      */
     public function prefix(): ?string
     {
-        if (\preg_match('/\A[A-Z]{1,2}/', $this->value, $match) !== 1) {
+        if (\preg_match('/\A[A-Z]/', $this->value) !== 1) {
             return null;
         }
 
-        return $match[0];
+        return Slice::of($this->value, 0, 2);
     }
 
     #[Override]

@@ -9,6 +9,7 @@ use MSSTC4PHP\ValueObject\Organisations\Exception\InvalidOrganisationIdentifierE
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
 use MSSTC4PHP\ValueObject\Organisations\Internal\UidCheckDigit;
 use MSSTC4PHP\ValueObject\Organisations\Internal\WeightedSum;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -21,6 +22,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Input::class)]
 #[UsesClass(Reason::class)]
 #[UsesClass(Rules::class)]
+#[UsesClass(Slice::class)]
 #[UsesClass(WeightedSum::class)]
 final class UidTest extends TestCase
 {
@@ -44,7 +46,7 @@ final class UidTest extends TestCase
     public function testASerialWhoseCheckWouldBeTenIsNeverIssuedOnParse(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Swiss UID has a check digit that is never issued.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Swiss UID has a check digit that is never issued.', '/') . '\z/');
 
         Uid::from('CHE100000160');
     }
@@ -52,7 +54,7 @@ final class UidTest extends TestCase
     public function testASerialWhoseCheckWouldBeTenIsNeverIssuedOnFromParts(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Swiss UID has a check digit that is never issued.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Swiss UID has a check digit that is never issued.', '/') . '\z/');
 
         Uid::fromParts('10000016');
     }
@@ -60,7 +62,7 @@ final class UidTest extends TestCase
     public function testAWrongCheckIsRefused(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Swiss UID has a wrong check digit.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Swiss UID has a wrong check digit.', '/') . '\z/');
 
         Uid::from('CHE109322552');
     }
@@ -85,7 +87,7 @@ final class UidTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Swiss UID has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Swiss UID has an invalid format.', '/') . '\z/');
 
         Uid::from($value);
     }
@@ -107,7 +109,7 @@ final class UidTest extends TestCase
     public function testFromPartsRefusesAMalformedSerial(string $serial): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Swiss UID has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Swiss UID has an invalid format.', '/') . '\z/');
 
         Uid::fromParts($serial);
     }

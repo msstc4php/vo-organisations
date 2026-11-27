@@ -17,7 +17,7 @@ Invariants:
   marker (no `isHeadOffice()`).
 - `CH\Uid`: `CHE` only; a computed check of 10 is `NEVER_ISSUED`.
 - `EU\VatNumber`: `EL` and `XI` kept, `GR`/`GB`/no prefix refused; IT check reported, never refused; IE accepted wider.
-- `GB\CompanyNumber`: any 8 of `[0-9A-Z]`; `prefix()` returns the 1-2 leading letters or null.
+- `GB\CompanyNumber`: any 8 of `[0-9A-Z]`; `prefix()` returns the first two characters of a letter-led number (`R0` included) or null.
 - `GB\VatNumber`: stored without `GB`.
 - `JP\QualifiedInvoiceIssuerNumber`: stored with the `T`.
 - `PL\Regon`: 9 or 14 digits; `parentRegon()` is the first nine of a local unit.

@@ -9,6 +9,7 @@ use MSSTC4PHP\ValueObject\Organisations\Internal\AcnCheckDigit;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
 use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
 use Override;
 
@@ -45,7 +46,7 @@ final class Acn extends AbstractStringValueObject
      */
     public function formatted(): string
     {
-        return \substr($this->value, 0, 3) . ' ' . \substr($this->value, 3, 3) . ' ' . \substr($this->value, 6);
+        return Slice::of($this->value, 0, 3) . ' ' . Slice::of($this->value, 3, 3) . ' ' . Slice::of($this->value, 6);
     }
 
     #[Override]

@@ -90,7 +90,7 @@ final class EinTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('EIN has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('EIN has an invalid format.', '/') . '\z/');
 
         Ein::from($value);
     }

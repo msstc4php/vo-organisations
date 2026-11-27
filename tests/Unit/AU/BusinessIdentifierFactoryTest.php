@@ -54,7 +54,7 @@ final class BusinessIdentifierFactoryTest extends TestCase
     public function testANineDigitValueWithAWrongAcnCheckIsRefused(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('ACN has a wrong check digit.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('ACN has a wrong check digit.', '/') . '\z/');
 
         BusinessIdentifierFactory::fromString('000000018');
     }
@@ -62,7 +62,7 @@ final class BusinessIdentifierFactoryTest extends TestCase
     public function testAnotherLengthIsRefusedWithTheFixedMessage(): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Australian business identifier has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Australian business identifier has an invalid format.', '/') . '\z/');
 
         BusinessIdentifierFactory::fromString('123');
     }
@@ -80,7 +80,7 @@ final class BusinessIdentifierFactoryTest extends TestCase
     public function testATenOrTwelveDigitValueGetsTheSameFixedMessage(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('Australian business identifier has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('Australian business identifier has an invalid format.', '/') . '\z/');
 
         BusinessIdentifierFactory::fromString($value);
     }

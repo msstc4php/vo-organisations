@@ -91,7 +91,7 @@ Weighting table of the worked example: positions 1 to 11 weigh `10 1 3 5 7 9 11 
 51 824 753 556 is a valid ABN ... Sum (Digit * weight) to give a total of 534 ... Divide 534 by 89 giving 6 with zero
 remainder."
 
-Outcome: **E**. Display form `51 824 753 556` (2-3-3-3).
+Outcome: **E**. Step 1 has no result for a first digit 0, so such a value is refused as a wrong check digit. Display form `51 824 753 556` (2-3-3-3).
 
 ## AU ACN
 
@@ -354,7 +354,7 @@ The list dates from 2012 and is not complete today (prefixes created later are n
 
 Outcome: **F**: 8 characters `[0-9A-Z]{8}`: the guide lists `IP`, `SP`, `IC`, `SI`, `NP`, `NV`, `RC`, `SR`, `NR`, `NO` without a
 layout and letter-suffixed numbers (an `IP` number ending in a letter, for example) may exist, so no finer shape is enforced; `prefix(): ?string` returns the
-leading one or two letters (null when the value starts with a digit) and is never checked against the 2012 list. No
+first two characters when the value starts with a letter (every listed prefix has two, `R0` included; null when it starts with a digit) and is never checked against the 2012 list. No
 zero-padding.
 
 ## GB VAT number
@@ -556,7 +556,7 @@ Amendments 217н (29.10.2018, `0001201811200018`), 239н (19.10.2020, `000120201
 (no longer in force) had the same OGRN rule.
 
 Outcome: **E** for both. `Ogrn`: first digit 1 or 5; `Ogrnip`: first digit 3; check = (number mod 11 or mod 13) mod 10.
-`registrationYear()` stays two digits.
+`registrationYearDigits()` stays two digits.
 
 ## RU INN of an organisation and KPP
 

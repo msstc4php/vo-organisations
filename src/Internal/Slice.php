@@ -22,7 +22,7 @@ final class Slice
      *
      * @throws LogicException when the slice is empty
      */
-    public static function of(string $value, int $offset, int $length): string
+    public static function of(string $value, int $offset, ?int $length = null): string
     {
         $slice = \substr($value, $offset, $length);
 

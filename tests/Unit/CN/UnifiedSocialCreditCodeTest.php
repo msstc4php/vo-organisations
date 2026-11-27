@@ -68,7 +68,7 @@ final class UnifiedSocialCreditCodeTest extends TestCase
     public function testMalformedInputIsRefused(string $value): void
     {
         $this->expectException(InvalidOrganisationIdentifierException::class);
-        $this->expectExceptionMessage('USCC has an invalid format.');
+        $this->expectExceptionMessageMatches('/\A' . preg_quote('USCC has an invalid format.', '/') . '\z/');
 
         UnifiedSocialCreditCode::from($value);
     }
