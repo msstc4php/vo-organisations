@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+Guidance for Claude Code in this repository. Deep references live under `.claude/docs/`.
+
+## What this is
+
+`msstc4php/vo-organisations`: value objects for company, tax and business registration numbers (AU, BR, CH, CN, the EU VAT
+area, FR, GB, IN, IT, JP, MX, PL, RU, US). PHP >= 8.4. Namespace `MSSTC4PHP\ValueObject\Organisations\`.
+Framework-agnostic; Doctrine storage is the separate `vo-organisations-doctrine` bridge. Not released yet (0.1.0 in
+progress). Requirements live in `../vo-base/docs/brainstorms/2026-11-27-organisations-requirements.md`; the source notes,
+the authority for every rule, are in `docs/sources/ORGANISATIONS.md`.
+
+## Common commands
+
+Local install against the sibling `../vo-base`: `COMPOSER=composer-local.json composer update
+--ignore-platform-req=php`. In CI the install is `composer-ci.json`.
+
+`composer-local.json` is gitignored. Create it from `composer-ci.json`: copy the file and replace the VCS repository
+with `{"type": "path", "url": "../vo-base", "options": {"symlink": true}}`, and require `msstc4php/vo-base` as
+`dev-main as 1.4.0`.
+
+- `COMPOSER=composer-local.json make check`, `make test`, `make fix`.
+- Infection: `XDEBUG_MODE=coverage vendor/bin/infection --threads=8 --no-interaction --min-msi=75 --min-covered-msi=75`
+  (`php -d memory_limit=-1` if the reporter runs out of memory).
+
+`composer-ci.lock` (written by `make install-ci`) is not ignored, because `.gitignore` is a byte-identical template;
+delete it after a CI-profile install and never commit it.
+
+## Standard
+
+Tool configuration is byte-identical to the `php84` templates of `msstc4symfony/bundle-standard`; CI's `templates` job
+enforces it. Do not edit `.php-cs-fixer.dist.php`, `rector.php`, `phpstan*.neon`, `phpunit.xml.dist`,
+`infection.json5`, `Makefile` or `.gitignore` here. The hex layout of that standard does not apply.
+
+A check digit or structural rule is enforced only when `docs/sources/ORGANISATIONS.md` quotes an official source for it;
+otherwise format only. No bcmath (digit-by-digit integer arithmetic). Exception messages never contain the input or any
+part of it, not even its length; never call `InvalidValueObjectException::excerpt()`. A value that is still valid is never
+refused: a later-found check becomes a report-only `hasValid...()`.
+
+Input: each class strips ASCII spaces and its printed form's separators only (`Internal\Input::compact()`), uppercases
+ASCII, and never zero-pads. Every refusal is `Internal\Rules::fail()` with a `Internal\Reason` constant.

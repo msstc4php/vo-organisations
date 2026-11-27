@@ -1,0 +1,117 @@
+<?php
+
+declare(strict_types=1);
+
+namespace MSSTC4PHP\ValueObject\Organisations\Tests\Unit;
+
+use MSSTC4PHP\ValueObject\Exception\InvalidValueObjectException;
+use MSSTC4PHP\ValueObject\Organisations\Exception\InvalidOrganisationIdentifierException;
+use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
+use PHPUnit\Framework\Attributes\CoversNothing;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
+
+/**
+ * The contract every organisation value object keeps. Each class adds one row: the class, its longest accepted value
+ * and a value it refuses.
+ */
+#[CoversNothing]
+final class OrganisationContractTest extends TestCase
+{
+    /**
+     * @return iterable<string, array{class-string<AbstractStringValueObject>|null, string, string}>
+     */
+    public static function classes(): iterable
+    {
+        $rows = self::rows();
+
+        foreach ($rows as $class => [$longest, $refused]) {
+            yield $class => [$class, $longest, $refused];
+        }
+
+        if ($rows === []) {
+            yield 'no organisation class yet' => [null, '', ''];
+        }
+    }
+
+    public function testTheExceptionIsFinalAndExtendsTheVoBaseBase(): void
+    {
+        $reflection = new ReflectionClass(InvalidOrganisationIdentifierException::class);
+
+        self::assertTrue($reflection->isFinal());
+        self::assertTrue($reflection->isSubclassOf(InvalidValueObjectException::class));
+    }
+
+    /**
+     * @param class-string<AbstractStringValueObject>|null $class
+     */
+    #[DataProvider('classes')]
+    public function testTheClassIsFinalAndStringBacked(?string $class, string $longest, string $refused): void
+    {
+        $reflection = new ReflectionClass($this->registered($class));
+
+        self::assertTrue($reflection->isFinal());
+        self::assertTrue($reflection->isSubclassOf(AbstractStringValueObject::class));
+    }
+
+    /**
+     * @param class-string<AbstractStringValueObject>|null $class
+     */
+    #[DataProvider('classes')]
+    public function testMaxLengthIsTheLongestSampleLength(?string $class, string $longest, string $refused): void
+    {
+        self::assertSame(\mb_strlen($longest), \constant($this->registered($class) . '::MAX_LENGTH'));
+    }
+
+    /**
+     * @param class-string<AbstractStringValueObject>|null $class
+     */
+    #[DataProvider('classes')]
+    public function testTheValueSurvivesSerialization(?string $class, string $longest, string $refused): void
+    {
+        $value = $this->registered($class)::from($longest);
+
+        self::assertEquals($value, \unserialize(\serialize($value)));
+    }
+
+    /**
+     * @param class-string<AbstractStringValueObject>|null $class
+     */
+    #[DataProvider('classes')]
+    public function testTheRefusalCarriesNoPartOfTheInput(?string $class, string $longest, string $refused): void
+    {
+        try {
+            $this->registered($class)::from($refused);
+            self::fail('The refused sample was accepted.');
+        } catch (InvalidOrganisationIdentifierException $e) {
+            self::assertStringNotContainsString($refused, $e->getMessage());
+
+            for ($i = 0; $i + 3 <= \strlen($refused); $i++) {
+                self::assertStringNotContainsString(\substr($refused, $i, 3), $e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * @return array<class-string<AbstractStringValueObject>, array{non-empty-string, non-empty-string}> class => [longest accepted sample, refused sample]
+     */
+    private static function rows(): array
+    {
+        return [];
+    }
+
+    /**
+     * @param class-string<AbstractStringValueObject>|null $class
+     *
+     * @return class-string<AbstractStringValueObject>
+     */
+    private function registered(?string $class): string
+    {
+        if ($class === null) {
+            self::markTestSkipped('No organisation class registered yet.');
+        }
+
+        return $class;
+    }
+}
