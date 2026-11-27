@@ -304,6 +304,8 @@ Notes 2 ("The first digit following the prefix is always zero ('0').") and 3 ("T
 result of adding a leading zero to the (old) 9-digit format.") are attached to no row in the current data; the BE row
 shows both `0` and `1` as first digit, so `BE1…` is accepted.
 
+IE is accepted wider than the two printed formats (`[0-9][0-9A-Z+*][0-9]{5}[A-Z]{1,2}`): the row says "8 or 9 characters" and 8-character numbers of 7 digits and one letter are still issued, so none is refused.
+
 Outcome: **F** per prefix as in the table; the IT body is checked with the partita IVA rule (shared with
 `IT\PartitaIva`) and reported only, never refused (owner ruling 2026-11-27 UTC). `hasValidCheckDigit(): ?bool` returns null for every other prefix: no other national check was read
 from an official text today (PL NIP: see [PL NIP](#pl-nip)).

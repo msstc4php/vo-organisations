@@ -114,6 +114,22 @@ final class VatNumberTest extends TestCase
         self::assertNull(VatNumber::from('PL1234563218')->hasValidCheckDigit());
     }
 
+    public function testIrishShapes(): void
+    {
+        foreach (['IE1234567T', 'IE1234567TW', 'IE8Z49289F', 'IE1+23456L'] as $value) {
+            self::assertSame($value, (string) VatNumber::from($value));
+        }
+
+        foreach (['IE1234567', 'IE1234567TWX'] as $value) {
+            try {
+                VatNumber::from($value);
+                self::fail('Accepted.');
+            } catch (InvalidOrganisationIdentifierException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
     public function testSpanishNumbersNeedALetterAtOneEnd(): void
     {
         self::assertSame('ES12345678Z', (string) VatNumber::from('ES12345678Z'));
