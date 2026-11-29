@@ -16,18 +16,8 @@ is under [Backward compatibility](#backward-compatibility).
 
 ## Install
 
-Not on Packagist yet; register the GitHub repositories:
-
-```json
-{
-    "repositories": [
-        { "type": "vcs", "url": "https://github.com/msstc4php/vo-base" },
-        { "type": "vcs", "url": "https://github.com/msstc4php/vo-organisations" }
-    ],
-    "require": {
-        "msstc4php/vo-organisations": "^0.1"
-    }
-}
+```bash
+composer require msstc4php/vo-organisations:^0.1
 ```
 
 Runtime requirements: `msstc4php/vo-base ^1.4`. No framework, no `ext-bcmath`.

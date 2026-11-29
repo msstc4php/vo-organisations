@@ -15,8 +15,8 @@ the authority for every rule, are in `docs/sources/ORGANISATIONS.md`.
 Local install against the sibling `../vo-base`: `COMPOSER=composer-local.json composer update
 --ignore-platform-req=php`. In CI the install is `composer-ci.json`.
 
-`composer-local.json` is gitignored. Create it from `composer-ci.json`: copy the file and replace the VCS repository
-with `{"type": "path", "url": "../vo-base", "options": {"symlink": true}}`, and require `msstc4php/vo-base` as
+`composer-local.json` is gitignored. Create it from `composer-ci.json`: copy the file and add a `repositories` array with the path repository
+`{"type": "path", "url": "../vo-base", "options": {"symlink": true}}`, and require `msstc4php/vo-base` as
 `dev-main as 1.4.0`.
 
 - `COMPOSER=composer-local.json make check`, `make test`, `make fix`.
