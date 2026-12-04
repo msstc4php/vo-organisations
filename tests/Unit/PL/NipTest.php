@@ -6,8 +6,10 @@ namespace MSSTC4PHP\ValueObject\Organisations\Tests\Unit\PL;
 
 use MSSTC4PHP\ValueObject\Organisations\Exception\InvalidOrganisationIdentifierException;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
+use MSSTC4PHP\ValueObject\Organisations\Internal\PolishTaxNumberCheckDigit;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\WeightedSum;
 use MSSTC4PHP\ValueObject\Organisations\PL\Nip;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -16,8 +18,10 @@ use PHPUnit\Framework\TestCase;
 
 #[CoversClass(Nip::class)]
 #[UsesClass(Input::class)]
+#[UsesClass(PolishTaxNumberCheckDigit::class)]
 #[UsesClass(Reason::class)]
 #[UsesClass(Rules::class)]
+#[UsesClass(WeightedSum::class)]
 final class NipTest extends TestCase
 {
     public function testSeparatedInputIsCompacted(): void
@@ -26,9 +30,13 @@ final class NipTest extends TestCase
         self::assertSame('1234563218', (string) Nip::from(' 123 456 32 18 '));
     }
 
-    public function testNoCheckIsEnforced(): void
+    public function testTheCheckIsReportedNotEnforced(): void
     {
         self::assertSame('1234563219', (string) Nip::from('1234563219'));
+        self::assertTrue(Nip::from('5260001246')->hasValidCheckDigit());
+        self::assertTrue(Nip::from('526-000-12-46')->hasValidCheckDigit());
+        self::assertFalse(Nip::from('5260001247')->hasValidCheckDigit());
+        self::assertFalse(Nip::from('4230964070')->hasValidCheckDigit());
     }
 
     public function testLeadingZerosAreKept(): void

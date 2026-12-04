@@ -9,6 +9,8 @@ use MSSTC4PHP\ValueObject\Organisations\GB\VatNumber;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\UkVatCheckDigit;
+use MSSTC4PHP\ValueObject\Organisations\Internal\WeightedSum;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -18,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(Input::class)]
 #[UsesClass(Reason::class)]
 #[UsesClass(Rules::class)]
+#[UsesClass(UkVatCheckDigit::class)]
+#[UsesClass(WeightedSum::class)]
 final class VatNumberTest extends TestCase
 {
     public function testThePrefixAndSpacesAreDropped(): void
@@ -48,6 +52,24 @@ final class VatNumberTest extends TestCase
         self::assertTrue($vat->isGovernmentDepartment());
         self::assertFalse($vat->isHealthAuthority());
         self::assertFalse($vat->isBranchTraderNumber());
+    }
+
+    public function testTheBmfSampleReportsAValidCheck(): void
+    {
+        self::assertTrue(VatNumber::from('GB434031494')->hasValidCheckDigit());
+        self::assertTrue(VatNumber::from('434 0314 94 001')->hasValidCheckDigit());
+    }
+
+    public function testAWrongCheckIsReportedNotRefused(): void
+    {
+        self::assertFalse(VatNumber::from('434031495')->hasValidCheckDigit());
+        self::assertFalse(VatNumber::from('434031495001')->hasValidCheckDigit());
+    }
+
+    public function testGovernmentAndHealthFormsHaveNoCheck(): void
+    {
+        self::assertNull(VatNumber::from('GD001')->hasValidCheckDigit());
+        self::assertNull(VatNumber::from('HA599')->hasValidCheckDigit());
     }
 
     public function testAHealthAuthority(): void

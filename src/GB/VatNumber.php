@@ -7,13 +7,15 @@ namespace MSSTC4PHP\ValueObject\Organisations\GB;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
+use MSSTC4PHP\ValueObject\Organisations\Internal\UkVatCheckDigit;
 use MSSTC4PHP\ValueObject\Support\AbstractStringValueObject;
 use Override;
 
 /**
  * UK VAT registration number: nine digits, twelve digits for a branch trader, `GD` and three digits for a government
  * department, `HA` and three digits for a health authority. Spaces and a leading `GB` are dropped; stored without the
- * prefix. Northern Ireland (`XI`) is `EU\VatNumber`. Branch F: the format only, no check algorithm is published.
+ * prefix. Northern Ireland (`XI`) is `EU\VatNumber`. Branch R: the format is enforced, the check digits are only
+ * reported by {@see self::hasValidCheckDigit()}.
  *
  * @see https://ec.europa.eu/taxation_customs/vies/ Commission, VIES "VAT identification number structure"
  * @see https://github.com/msstc4php/vo-organisations/blob/main/docs/sources/ORGANISATIONS.md "GB VAT number"
@@ -38,6 +40,15 @@ final class VatNumber extends AbstractStringValueObject
     public function isHealthAuthority(): bool
     {
         return \str_starts_with($this->value, 'HA');
+    }
+
+    /**
+     * Reports the MOD97 / MOD9755 check of the BMF text (a branch number on its first nine digits), never enforced.
+     * Null for the `GD` / `HA` forms, because the text gives no check for them.
+     */
+    public function hasValidCheckDigit(): ?bool
+    {
+        return UkVatCheckDigit::report($this->value);
     }
 
     #[Override]

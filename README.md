@@ -11,7 +11,7 @@ checked for format only and listed under "Format only" below.
 
 ## Status
 
-0.1.0, pre-1.0: a minor may break, each break is listed in the [`CHANGELOG`](CHANGELOG.md). The promise drafted for 1.0.0
+0.2.0, pre-1.0: a minor may break, each break is listed in the [`CHANGELOG`](CHANGELOG.md). The promise drafted for 1.0.0
 is under [Backward compatibility](#backward-compatibility).
 
 ## Install
@@ -57,8 +57,9 @@ Every class has a public `MAX_LENGTH` (the longest stored value, in characters),
 sizes its columns by.
 
 Branch: **E** the check is enforced (a wrong check is refused, `fromParts()` computes it); **R** report only
-(`hasValidCheckDigit(): bool`); **F** format only. Where a class is F but reports something, the cell says so; no class
-in 0.1.0 is purely R.
+(`hasValidCheckDigit()`); **F** format only. Where a class is F but reports something, the cell says so. Since 0.2.0
+`PL\Nip` and `GB\VatNumber` are R, from the Austrian BMF's publication of the national rules (see
+`docs/sources/ORGANISATIONS.md`, "BMF UID construction rules").
 
 | Class | Source | Branch | Value and accessors |
 |---|---|---|---|
@@ -67,17 +68,17 @@ in 0.1.0 is purely R.
 | `BR\Cnpj` | RFB, "CNPJ Alfanumérico"; ADE COFIS 41/2017 | E | 12 digits or upper-case letters and 2 check digits (ASCII - 48, mod 11); `fromParts($root, $order)`, `root()`, `order()`, `isAlphanumeric()`, `formatted()`; no head-office marker, `0001` no longer identifies one |
 | `CH\Uid` | UIDV SR 431.031 Art. 5; eCH-0097 | E | `CHE` + 8 digits + check; a check of 10 is refused as never issued; `fromParts()`, `formatted()` `CHE-109.322.551`; `ADM` and the `HR`/`MWST` supplement are refused |
 | `CN\UnifiedSocialCreditCode` | 国发〔2015〕33号 | F | 18 characters, positions 3-8 digits; `registrationAuthorityCode()`, `organisationTypeCode()`, `administrativeDivisionCode()`, `organisationCode()` |
-| `EU\VatNumber` | VIES, "VAT identification number structure" | F | prefix + national body per Member State; `countryPrefix()`, `country()`, `nationalNumber()`, `hasValidCheckDigit(): ?bool` (Italian check reported, never refused; null for every other prefix) |
+| `EU\VatNumber` | VIES, "VAT identification number structure" | F | prefix + national body per Member State; `countryPrefix()`, `country()`, `nationalNumber()`, `hasValidCheckDigit(): ?bool` (the national check reported, never refused: IT, AT, BE, DE, DK, EE, FI, HU, IE, LT, LU, NL, PL, PT, SE, SI, SK, XI; null for every other prefix and for an `XIGD` / `XIHA` number) |
 | `FR\Siren` | INSEE c2047 | F | 9 digits; `formatted()` `732 829 320` |
 | `FR\Siret` | INSEE c1841 | F | 14 digits; `siren()`, `nic()`, `formatted()` `732 829 320 00074` |
 | `GB\CompanyNumber` | Companies House, URI Customer Guide | F | 8 characters `[0-9A-Z]`, leading zeros kept; `prefix(): ?string` returns the first two characters when the number starts with a letter (`R0` included), else null; never checked against the 2012 list |
-| `GB\VatNumber` | VIES (GB and XI rows) | F | 9 or 12 digits, `GD`/`HA` + 3 digits, stored without `GB`; `isBranchTraderNumber()`, `isGovernmentDepartment()`, `isHealthAuthority()` |
+| `GB\VatNumber` | VIES (GB and XI rows); BMF UID rules (GB) | R | 9 or 12 digits, `GD`/`HA` + 3 digits, stored without `GB`; `isBranchTraderNumber()`, `isGovernmentDepartment()`, `isHealthAuthority()`, `hasValidCheckDigit(): ?bool` (MOD97 / MOD9755, null for `GD` / `HA`) |
 | `IN\Gstin` | GST Council flyer | F | 15 characters; `stateCode()`, `pan()`, `entityCode()` |
 | `IT\PartitaIva` | DM 23.12.1976 art. 8-9 | E | 11 digits, leading zeros kept; `fromParts($serialNumber, $officeCode)`, `serialNumber()`, `officeCode()` |
 | `JP\CorporateNumber` | NTA, 「法人番号の構成」 | E | 13 digits, the check first; `fromParts()`, `baseNumber()` |
 | `JP\QualifiedInvoiceIssuerNumber` | NTA invoice leaflet, Web-API specification | F | `T` + 13 digits, stored with the `T`; `digits()` |
 | `MX\LegalEntityRfc` | SAT `tdCFDI.xsd` `t_RFC_PM` (archive) | F | 12 characters, the SAT pattern exactly (`&` and `Ñ` allowed); `incorporationDateDigits()` |
-| `PL\Nip` | none reached | F | 10 digits |
+| `PL\Nip` | BMF UID rules (PL) | R | 10 digits; `hasValidCheckDigit(): bool` (mod 11, report only) |
 | `PL\Regon` | Rozporządzenie RM 30.11.2015, § 12 (archive) | F | 9 or 14 digits; `isLocalUnit()`, `parentRegon()` |
 | `RU\Ogrn` | Минфин 165н п. 7 | E | 13 digits, first 1 or 5, mod 11; `fromParts()`, `registrationYearDigits()`, `regionCode()` |
 | `RU\Ogrnip` | Минфин 165н п. 7 | E | 15 digits, first 3, mod 13; `fromParts()`, `registrationYearDigits()`, `regionCode()`; public register data, not masked |
@@ -124,20 +125,18 @@ and more, and a factory never picks silently. Two area factories decide by lengt
 | Class | Why |
 |---|---|
 | `CN\UnifiedSocialCreditCode` | GB 32100-2015 full text unreachable (viewer needs a browser and a verification step) |
-| `EU\VatNumber` (all prefixes but IT) | VIES gives formats only; no national check read from an official text; the IT check is reported, never refused |
+| `EU\VatNumber` (BG, CY, CZ, EL, ES, FR, HR, LV, MT, RO) | VIES gives formats only; the BMF says publication of the rule was not agreed |
 | `FR\Siren`, `FR\Siret` | INSEE names a check digit, no algorithm; Luhn and the La Poste rule only in secondary sources |
 | `GB\CompanyNumber` | Companies House publishes no check digit; the prefix list is from 2012 |
-| `GB\VatNumber` | HMRC publishes no algorithm |
 | `IN\Gstin` | the check-sum algorithm is in no official text found |
 | `JP\QualifiedInvoiceIssuerNumber` | NTA validates only `T` + 13 digits; its own samples fail the 法人番号 check |
 | `MX\LegalEntityRfc` | SAT publishes the pattern, not the homoclave algorithm |
-| `PL\Nip` | no official text with the algorithm reached |
 | `PL\Regon` | the regulation names a check digit without the algorithm |
 | `RU\LegalEntityInn` | check "по алгоритму, определенному ФНС", unpublished |
 | `RU\Kpp` | no check character |
 | `US\Ein` | no check digit; prefixes change over time |
 
-A check found in an official text later becomes a report-only `hasValid...(): bool` in a minor.
+A check found in an official text later becomes a report-only `hasValid...()` in a minor.
 
 ## Left out
 
@@ -146,8 +145,8 @@ A check found in an official text later becomes a report-only `hasValid...(): bo
 - `CH` `ADM` numbers and the UID supplement; a `CH\VatNumber` waits for a use case.
 - ARBN and ARSN (AU): same formula as the ACN, not modelled apart from the factory.
 - DUNS (proprietary), EORI (customs), NL KvK, PL KRS.
-- No official algorithm reached: DE USt-IdNr check, UK VAT check, GSTIN checksum, KR business number, ES CIF control, SG
-  UEN, CA BN, FR TVA key, BE and NL VAT checks, GB 32100-2015 (unreachable text).
+- No official algorithm reached: GSTIN checksum, KR business number, ES CIF control, SG UEN, CA BN, GB 32100-2015
+  (unreachable text). FR TVA key: publication not agreed (BMF).
 - Online lookups (VIES, ABN Lookup, Receita, NTA API, ЕГРЮЛ): I/O, an adapter's job. Registry data products are not
   embedded.
 

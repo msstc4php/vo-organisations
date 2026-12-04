@@ -5,8 +5,8 @@ declare(strict_types=1);
 namespace MSSTC4PHP\ValueObject\Organisations\EU;
 
 use MSSTC4PHP\ValueObject\I18n\CountryCode;
+use MSSTC4PHP\ValueObject\Organisations\Internal\BmfVatCheckDigits;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
-use MSSTC4PHP\ValueObject\Organisations\Internal\ItalianCheckDigit;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
@@ -18,8 +18,8 @@ use Override;
  * VAT identification number of a VIES Member State: the two-letter prefix and the national body, stored together
  * without separators. Greece is `EL` and Northern Ireland `XI`; `GR`, `GB` and a number without a prefix are refused
  * (a bare number is ambiguous, so none is guessed). Spaces, `.` and `-` are dropped. Branch F: the shape of the VIES
- * table only; {@see self::hasValidCheckDigit()} reports the Italian check and is null for every other prefix. A UK number is
- * `GB\VatNumber`.
+ * table only; {@see self::hasValidCheckDigit()} reports the national check and is null for a prefix
+ * whose rule is unpublished. A UK number is `GB\VatNumber`.
  *
  * @see https://ec.europa.eu/taxation_customs/vies/ Commission, VIES "VAT identification number structure"
  * @see https://github.com/msstc4php/vo-organisations/blob/main/docs/sources/ORGANISATIONS.md "EU VAT number (VIES)"
@@ -57,16 +57,14 @@ final class VatNumber extends AbstractStringValueObject
     }
 
     /**
-     * Reports the Italian check (DM 23 dicembre 1976, art. 8-9); no other national check was read from an official
-     * text, so every other prefix gives null.
+     * Reports the check digit of the national rule, never enforced: the Italian rule (DM 23 dicembre 1976, art. 8-9)
+     * and the rules the Austrian BMF publishes with each state's consent (AT, BE, DE, DK, EE, FI, HU, IE, LT, LU, NL,
+     * PL, PT, SE, SI, SK and XI). Null for every other prefix, and for an `XI` number of the `GD` / `HA` form, for
+     * which the BMF text gives no check.
      */
     public function hasValidCheckDigit(): ?bool
     {
-        if ($this->countryPrefix() !== 'IT') {
-            return null;
-        }
-
-        return ItalianCheckDigit::isValid($this->nationalNumber());
+        return BmfVatCheckDigits::report($this->countryPrefix(), $this->nationalNumber());
     }
 
     #[Override]

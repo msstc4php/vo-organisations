@@ -13,11 +13,16 @@
 - Partita IVA: the text equating it with the numeric codice fiscale was not read (the Agenzia delle Entrate brochure
   answered 403 on 2026-11-27 UTC); the E branch rests on DM 23.12.1976 art. 8-9. The same rule backs the IT report in
   `EU\VatNumber`.
-- FR SIREN/SIRET, PL NIP/REGON: INSEE and the regulations name a check digit without an algorithm; secondary sources only,
-  so F. `isap.sejm.gov.pl` blocks bots.
+- FR SIREN/SIRET, PL REGON: INSEE and the regulations name a check digit without an algorithm; secondary sources only,
+  so F. PL NIP's check comes from the Austrian BMF text only (no Polish text with the weights found). `isap.sejm.gov.pl` blocks bots.
 - JP: NTA's own sample invoice numbers fail the 法人番号 check, so `QualifiedInvoiceIssuerNumber` has no check.
 - MX: the SAT host answered 504; the pattern is read from an archive copy (2026-10-31). `Ñ` is not ASCII, so
   `MAX_LENGTH` counts characters.
 - RU OGRN/OGRNIP: only п. 7 of Минфин 165н (a scan on the official portal) gives the mod 11 / mod 13 rule.
 - Infection reports equivalent mutants in `Input::compact` (`' ' . $separators` order), `WeightedSum::of` and
   `Remainder::of` (`max(0, ...)`).
+- BMF UID rules (`www.bmf.gv.at`, Stand November 2020; the bare `bmf.gv.at` host returns an empty body): the only official
+  text with the national checks of 17 prefixes. Quirks: the IE old-style sample prints "R=12" then "Check Character(11) = L"
+  (12 = L, the rule passes); the IT office-code range contradicts the sample ("< 101" vs "< 151"); the GB/XI excluded
+  ranges are allocation rows tied to a method, not applied like every Range row; HMRC withholds the GB formula (EM3058). The NL modulo 11 is tried first and
+  modulo 97 only when it fails, as the text orders; NL `B`, suffix `>00` and the control pair `02`-`98` are not applied.

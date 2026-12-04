@@ -5,7 +5,9 @@
 - Messages are `<type> <reason>.` built by `Internal\Rules::fail()`; never `excerpt()`, never any part of the input.
 - Tests use the source's own examples; `tests/Unit/OrganisationContractTest::rows()` has one row per class
   (`class => [longest accepted sample, refused sample]`). `ApiAbsenceTest` pins methods that are deliberately absent
-  (`hasValidCheckDigit` on F classes, `fromParts` where no check exists).
+  (`hasValidCheckDigit` on F classes other than `EU\VatNumber`, `GB\VatNumber`, `PL\Nip`; `fromParts` where no check exists).
+- BMF checks report only the check digit; allocation ranges, first-digit and suffix rules stay in `ORGANISATIONS.md` as
+  "not applied". Tests per prefix: every BMF sample, one wrong-check sample, `from()` still accepts it.
 - Tool configs are byte-identical to bundle-standard `php84` templates; never edit them.
 - Infection: `--threads=8`, never `make infection`.
 

@@ -7,12 +7,20 @@ namespace MSSTC4PHP\ValueObject\Organisations\Tests\Unit\EU;
 use MSSTC4PHP\ValueObject\I18n\CountryCode;
 use MSSTC4PHP\ValueObject\Organisations\EU\VatNumber;
 use MSSTC4PHP\ValueObject\Organisations\Exception\InvalidOrganisationIdentifierException;
+use MSSTC4PHP\ValueObject\Organisations\Internal\BmfVatCheckDigits;
+use MSSTC4PHP\ValueObject\Organisations\Internal\DutchVatCheckDigit;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Input;
+use MSSTC4PHP\ValueObject\Organisations\Internal\IrishVatCheckDigit;
 use MSSTC4PHP\ValueObject\Organisations\Internal\ItalianCheckDigit;
+use MSSTC4PHP\ValueObject\Organisations\Internal\LithuanianVatCheckDigit;
+use MSSTC4PHP\ValueObject\Organisations\Internal\PolishTaxNumberCheckDigit;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Reason;
+use MSSTC4PHP\ValueObject\Organisations\Internal\Remainder;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Rules;
 use MSSTC4PHP\ValueObject\Organisations\Internal\Slice;
+use MSSTC4PHP\ValueObject\Organisations\Internal\UkVatCheckDigit;
 use MSSTC4PHP\ValueObject\Organisations\Internal\ViesFormats;
+use MSSTC4PHP\ValueObject\Organisations\Internal\WeightedSum;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\UsesClass;
@@ -21,7 +29,15 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(VatNumber::class)]
 #[CoversClass(ViesFormats::class)]
 #[UsesClass(Input::class)]
+#[UsesClass(BmfVatCheckDigits::class)]
+#[UsesClass(DutchVatCheckDigit::class)]
+#[UsesClass(IrishVatCheckDigit::class)]
 #[UsesClass(ItalianCheckDigit::class)]
+#[UsesClass(LithuanianVatCheckDigit::class)]
+#[UsesClass(PolishTaxNumberCheckDigit::class)]
+#[UsesClass(Remainder::class)]
+#[UsesClass(UkVatCheckDigit::class)]
+#[UsesClass(WeightedSum::class)]
 #[UsesClass(Reason::class)]
 #[UsesClass(Rules::class)]
 #[UsesClass(Slice::class)]
@@ -102,16 +118,98 @@ final class VatNumberTest extends TestCase
         self::assertSame('XI123456789001', (string) VatNumber::from('XI 123 4567 89 001'));
     }
 
-    public function testTheItalianCheckIsReportedNotEnforced(): void
+    /**
+     * @return iterable<string, array{string}> the BMF document's own sample numbers
+     */
+    public static function bmfSamples(): iterable
     {
-        self::assertTrue(VatNumber::from('IT00743110157')->hasValidCheckDigit());
-        self::assertFalse(VatNumber::from('IT00743110158')->hasValidCheckDigit());
+        yield 'AT' => ['ATU10223006'];
+        yield 'BE' => ['BE0776091951'];
+        yield 'DE' => ['DE111111125'];
+        yield 'DK' => ['DK88146328'];
+        yield 'EE' => ['EE100207415'];
+        yield 'FI' => ['FI09853608'];
+        yield 'HU 1' => ['HU21376414'];
+        yield 'HU 2' => ['HU10597190'];
+        yield 'IE old style' => ['IE8Z49289F'];
+        yield 'IE new style 8' => ['IE3628739L'];
+        yield 'IE new style 9' => ['IE3628739UA'];
+        yield 'IT' => ['IT00000010215'];
+        yield 'LT 9' => ['LT213179412'];
+        yield 'LT 12' => ['LT290061371314'];
+        yield 'LU' => ['LU10000356'];
+        yield 'NL modulo 11' => ['NL010000446B01'];
+        yield 'NL modulo 97' => ['NL123456789B13'];
+        yield 'PL' => ['PL5260001246'];
+        yield 'PT' => ['PT502757191'];
+        yield 'SE' => ['SE556188840401'];
+        yield 'SI' => ['SI15012557'];
+        yield 'SK' => ['SK4030000007'];
+        yield 'XI' => ['XI434031494'];
+        yield 'XI branch' => ['XI434031494001'];
     }
 
-    public function testOtherCountriesHaveNoCheck(): void
+    #[DataProvider('bmfSamples')]
+    public function testTheBmfSamplesReportAValidCheck(string $value): void
     {
-        self::assertNull(VatNumber::from('FR40303265045')->hasValidCheckDigit());
-        self::assertNull(VatNumber::from('PL1234563218')->hasValidCheckDigit());
+        self::assertTrue(VatNumber::from($value)->hasValidCheckDigit());
+    }
+
+    /**
+     * @return iterable<string, array{string}> a sample with its check changed, and the BMF's own invalid SK sample
+     */
+    public static function wrongCheckSamples(): iterable
+    {
+        yield 'AT' => ['ATU10223007'];
+        yield 'BE' => ['BE0776091952'];
+        yield 'DE' => ['DE111111126'];
+        yield 'DK' => ['DK88146329'];
+        yield 'EE' => ['EE100207416'];
+        yield 'FI' => ['FI09853609'];
+        yield 'HU' => ['HU21376415'];
+        yield 'IE old style' => ['IE8Z49289G'];
+        yield 'IE new style 8' => ['IE3628739M'];
+        yield 'IE new style 9' => ['IE3628739UB'];
+        yield 'IT' => ['IT00000010216'];
+        yield 'LT 9' => ['LT213179413'];
+        yield 'LT 12' => ['LT290061371315'];
+        yield 'LU' => ['LU10000357'];
+        yield 'NL modulo 11' => ['NL010000447B01'];
+        yield 'NL modulo 97' => ['NL123456789B14'];
+        yield 'PL' => ['PL5260001247'];
+        yield 'PT' => ['PT502757192'];
+        yield 'SE' => ['SE556188840501'];
+        yield 'SI' => ['SI15012558'];
+        yield 'SK' => ['SK4030000008'];
+        yield 'SK BMF invalid sample' => ['SK5407062531'];
+        yield 'XI' => ['XI434031495'];
+        yield 'XI branch' => ['XI434031495001'];
+    }
+
+    #[DataProvider('wrongCheckSamples')]
+    public function testAWrongCheckIsReportedNotRefused(string $value): void
+    {
+        self::assertFalse(VatNumber::from($value)->hasValidCheckDigit());
+    }
+
+    public function testPrefixesWithoutAPublishedRuleHaveNoCheck(): void
+    {
+        foreach (['FR40303265045', 'BG1234567890', 'CY12345678L', 'CZ12345678', 'EL123456789', 'ES12345678Z',
+            'HR12345678901', 'LV12345678901', 'MT12345678', 'RO12'] as $value) {
+            self::assertNull(VatNumber::from($value)->hasValidCheckDigit(), $value);
+        }
+    }
+
+    public function testIrishShapesNoPublishedVersionCoversHaveNoCheck(): void
+    {
+        self::assertNull(VatNumber::from('IE1234567TW')->hasValidCheckDigit());
+        self::assertNull(VatNumber::from('IE1S23456LA')->hasValidCheckDigit());
+    }
+
+    public function testNorthernIrelandGovernmentAndHealthNumbersHaveNoCheck(): void
+    {
+        self::assertNull(VatNumber::from('XIGD001')->hasValidCheckDigit());
+        self::assertNull(VatNumber::from('XIHA599')->hasValidCheckDigit());
     }
 
     public function testIrishShapes(): void

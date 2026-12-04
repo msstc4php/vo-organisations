@@ -47,7 +47,7 @@ final class ApiAbsenceTest extends TestCase
         }
 
         foreach ([...self::F_CLASSES, ...self::BRANCH_E_WITHOUT_REPORT] as $class) {
-            if ($class === EuVatNumber::class) {
+            if (\in_array($class, [EuVatNumber::class, GbVatNumber::class, Nip::class], true)) {
                 continue;
             }
 

@@ -18,7 +18,7 @@ final class Remainder
     }
 
     /**
-     * @param numeric-string $digits
+     * @param non-empty-string $digits
      * @param positive-int $modulus
      *
      * @return non-negative-int

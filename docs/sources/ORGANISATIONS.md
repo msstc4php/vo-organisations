@@ -24,6 +24,11 @@ official text of [IT partita IVA](#it-partita-iva)); the class is format only (F
 can come in a minor once an official text with the algorithm is read. This applies to `PL\Nip`, `PL\Regon`,
 `FR\Siren` and `FR\Siret`.
 
+Ruling of 2026-12-04 (controller): an official tax authority's text, published with the issuing state's consent,
+counts as an official source. The Austrian BMF document of [BMF UID construction rules](#bmf-uid-construction-rules)
+is such a text, so 0.2.0 reports the checks it gives (`EU\VatNumber` for 17 more prefixes, `PL\Nip`, `GB\VatNumber`);
+they are report only, so a wrong reading never refuses a value.
+
 ## Decision table
 
 | Class | Branch | Section | Read (UTC) |
@@ -34,18 +39,18 @@ can come in a minor once an official text with the algorithm is read. This appli
 | `BR\Cnpj::isHeadOffice()` | not built | [BR CNPJ](#br-cnpj) | 2026-11-27 10:22Z |
 | `CH\Uid` | E | [CH UID](#ch-uid) | 2026-11-27 10:34Z |
 | `CN\UnifiedSocialCreditCode` | F | [CN unified social credit code](#cn-unified-social-credit-code) | 2026-11-27 10:25Z |
-| `EU\VatNumber` | F (IT check reported by `hasValidCheckDigit()`, never refused; null for every other prefix) | [EU VAT number](#eu-vat-number-vies) | 2026-11-27 10:37Z |
+| `EU\VatNumber` | F (national check reported by `hasValidCheckDigit()`, never refused: IT, and from 0.2.0 AT, BE, DE, DK, EE, FI, HU, IE, LT, LU, NL, PL, PT, SE, SI, SK, XI; null for every other prefix and for an IE shape no version covers) | [EU VAT number](#eu-vat-number-vies), [BMF UID construction rules](#bmf-uid-construction-rules) | 2026-12-04 06:05Z |
 | `FR\Siren` | F | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 10:33Z |
 | `FR\Siret` | F | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 10:33Z |
 | `FR\Siret::hasValidCheckDigit()` (incl. SIREN `356000000`) | not built (F) | [FR SIREN and SIRET](#fr-siren-and-siret) | 2026-11-27 10:33Z |
 | `GB\CompanyNumber` | F | [GB company number](#gb-company-number) | 2026-11-27 10:37Z |
-| `GB\VatNumber` | F | [GB VAT number](#gb-vat-number) | 2026-11-27 10:37Z |
+| `GB\VatNumber` | R (0.2.0; null for the `GD` / `HA` forms) | [GB VAT number](#gb-vat-number), [BMF UID construction rules](#bmf-uid-construction-rules) | 2026-12-04 06:05Z |
 | `IN\Gstin` | F | [IN GSTIN](#in-gstin) | 2026-11-27 10:38Z |
 | `IT\PartitaIva` | E | [IT partita IVA](#it-partita-iva) | 2026-11-27 10:39Z |
 | `JP\CorporateNumber` | E | [JP corporate number](#jp-corporate-number) | 2026-11-27 10:36Z |
 | `JP\QualifiedInvoiceIssuerNumber` | F (built) | [JP qualified invoice issuer number](#jp-qualified-invoice-issuer-number) | 2026-11-27 10:33Z |
 | `MX\LegalEntityRfc` | F | [MX RFC of a legal entity](#mx-rfc-of-a-legal-entity) | 2026-11-27 10:36Z |
-| `PL\Nip` | F | [PL NIP](#pl-nip) | 2026-11-27 10:31Z |
+| `PL\Nip` | R (0.2.0) | [PL NIP](#pl-nip), [BMF UID construction rules](#bmf-uid-construction-rules) | 2026-12-04 06:05Z |
 | `PL\Regon` | F | [PL REGON](#pl-regon) | 2026-11-27 10:29Z |
 | `RU\Ogrn` | E | [RU OGRN and OGRNIP](#ru-ogrn-and-ogrnip) | 2026-11-27 10:32Z |
 | `RU\Ogrnip` | E | [RU OGRN and OGRNIP](#ru-ogrn-and-ogrnip) | 2026-11-27 10:32Z |
@@ -65,13 +70,14 @@ can come in a minor once an official text with the algorithm is read. This appli
 | EU VAT | Commission, VIES "VAT identification number structure" (live translation data of the VIES application) | reached | prefix and body per Member State, `EL`, `XI` |
 | SIREN / SIRET | INSEE definitions c2047, c1841 | reached | 9 / 14 digits, a check digit exists; **no algorithm and no La Poste rule** |
 | GB company number | Companies House, URI Customer Guide v1.1 | reached (2012 document) | 8 characters, prefix list as of 2012 |
-| GB VAT | VIES table (GB and XI rows) | reached | 9 or 12 digits, `GD` / `HA` + 3 digits |
+| GB VAT | VIES table (GB and XI rows); BMF UID rules (GB, XI) | reached | 9 or 12 digits, `GD` / `HA` + 3 digits; MOD97 / MOD9755 from the BMF text |
+| UID construction rules | BMF (AT), "Information über die Konstruktionsregeln der Umsatzsteuer-Identifikationsnummern (UID)", Stand November 2020 | reached | national check digits of 17 prefixes, with samples |
 | GSTIN | GST Council, "Registration under GST Law" flyer | reached | 15 characters: state code, PAN, entity code, check |
 | Partita IVA | DM 23 dicembre 1976, art. 8-9 (GU 1999 reprint, allegato) | reached | 11 digits, 7 + 3 + check, the check rule |
 | 法人番号 | NTA 「法人番号の構成」 | reached | 13 digits, check digit first, formula |
 | 登録番号 (invoice) | NTA invoice leaflet; NTA 公表システム Web-API 仕様書 | reached | `T` + 13 digits; individuals get a number that is not a 法人番号 |
 | RFC persona moral | SAT `tdCFDI.xsd` `t_RFC_PM` | archive (2026-10-31; live host answered 504) | 12 characters, pattern |
-| NIP | MF regulation of 23.02.1999 (forms only); MP 1995 poz. 766 | **not confirmed** (no official algorithm text reached) | 10 digits; format only |
+| NIP | MF regulation of 23.02.1999 (forms only); MP 1995 poz. 766; BMF UID rules (PL) | check: reached in the BMF text; no Polish text found | 10 digits; the check from the BMF text, report only |
 | REGON | Rozporządzenie RM z 30.11.2015, § 12 | archive (Dziennik Ustaw PDF) | 9 / 14 digits, last digit is a check digit; **no algorithm** |
 | ОГРН / ОГРНИП | Приказ Минфина № 165н от 30.10.2017, п. 7 | reached (official publication portal, scan) | 13 / 15 characters, first digit, mod 11 / mod 13 |
 | ИНН ЮЛ / КПП | Приказ ФНС № ЕД-7-14/559@ от 26.06.2025, п. 2-3 | reached (official publication portal, scan) | 10-digit INN, unpublished check; KPP `NNNNPPXXX` |
@@ -307,9 +313,92 @@ shows both `0` and `1` as first digit, so `BE1…` is accepted.
 
 IE is accepted wider than the two printed formats (`[0-9][0-9A-Z+*][0-9]{5}[A-Z]{1,2}`): the row says "8 or 9 characters" and 8-character numbers of 7 digits and one letter are still issued, so none is refused.
 
-Outcome: **F** per prefix as in the table; the IT body is checked with the partita IVA rule (shared with
-`IT\PartitaIva`) and reported only, never refused (owner ruling 2026-11-27 UTC). `hasValidCheckDigit(): ?bool` returns null for every other prefix: no other national check was read
-from an official text today (PL NIP: see [PL NIP](#pl-nip)).
+Outcome: **F** per prefix as in the table; `hasValidCheckDigit(): ?bool` reports, never refuses, the national check: the
+IT body with the partita IVA rule (shared with `IT\PartitaIva`, owner ruling 2026-11-27 UTC) and, from 0.2.0, AT, BE, DE,
+DK, EE, FI, HU, IE, LT, LU, NL, PL, PT, SE, SI, SK and XI from the [BMF UID construction rules](#bmf-uid-construction-rules)
+(ruling 2026-12-04 UTC). It returns null for every other prefix (BG, CY, CZ, EL, ES, FR, HR, LV, MT, RO: publication
+not agreed) and for an `XI` body of the `GD` / `HA` form.
+
+## BMF UID construction rules
+
+Bundesministerium für Finanzen (Austria), "Information über die Konstruktionsregeln der Umsatzsteuer-Identifikationsnummern
+(UID)", "Stand: November 2020" (PDF, 33 pages, footer "02.11.2020"),
+<https://www.bmf.gv.at/dam/jcr:d6794f8f-d321-43df-9840-1a841f9bf5dc/BMF_UID_Konstruktionsregeln_Stand_November%202020.pdf>,
+read 2026-12-04 06:05Z (UTC), reached on `www.bmf.gv.at` (the bare `bmf.gv.at` host returned an empty body). Every quote below
+was re-read from that PDF.
+
+> "Folgende Konstruktionsregeln wurden vom jeweiligen Mitgliedstaat aufgrund bilateraler Vereinbarungen zur
+> Veröffentlichung freigegeben. Die Darstellungsform der Konstruktionsregeln wurde an die Vorgabe der EU-Kommission
+> angepasst."
+>
+> The following construction rules were released for publication by each Member State under bilateral agreements; the
+> layout follows the European Commission's template.
+
+The publisher is a tax authority and each rule is published with the issuing state's consent (ruling of 2026-12-04, see
+the top of this file). Limits: the text is dated 2020, and it is the Austrian authority's text, not each state's own. For EL, ES, FR, CY, CZ, LV, MT, BG, RO and HR it says "Einer
+Veröffentlichung der Konstruktionsregeln ... wurde nicht zugestimmt" (publication not agreed), so those prefixes stay
+without a check. Every rule is **report only**: `hasValidCheckDigit()` never refuses a value. The report implements the
+check digit and nothing else; the other conditions of a rule (ranges, first digits, suffixes) are listed under "not
+applied" below. Principle: Range-row conditions and Rules-row conditions that are not check digits (NL C11C12 / C13C14, SE C11C12, IT
+office code, allocation ranges) are not applied. A body that does not have the shape a rule computes on reports false;
+a shape that no published version of a rule covers (IE: nine characters with a letter at C2 or with C9 outside A-I, for
+example `IE1234567TW`) reports null, because the text publishes no check for it.
+
+| Prefix | BMF page | Rule as implemented (quote) | Samples used (all of the document's) | Not applied |
+|---|---|---|---|---|
+| AT | 1 | C9 = `(10 – (R + C2 + C4 + C6 + C8 + 4) modulo 10) modulo 10`, `R = S3 + S5 + S7`, `Si = INT(Ci / 5) + (Ci * 2) modulo10` | `U10223006` | C1 = `U` (already the VIES shape) |
+| BE | 2 | "[C8 C9] 97 - ([C0 C1 C2 C3 C4 C5 C6 C7] modulo 97)" | `0776091951` (given for both the "bis 31.12.2019" and the "ab 01.01.2020" text) | C0 `0` until 31.12.2019, `0`-`1` from 01.01.2020 (agrees with the VIES shape); remainder 0 gives 97 |
+| DE | 3 | the iteration `P = 10; S = CN + P; M = S modulo 10; if M = 0 then M = 10; P = (2*M) modulo 11`, for C1..C8; `R = 11 – P`; `if R = 10 then C9 = 0 else C9 = R` | `111111125` | C1 > 0 |
+| DK | 4 | "R = (2*C1 + 7*C2 + 6*C3 + 5*C4 + 4*C5 + 3*C6 + 2*C7 + C8)", "R is divisible by 11" | `88146328` | C1 > 0 |
+| EE | 22 | "A1 = 3*C1 + 7*C2 + 1*C3 + 3*C4 + 7*C5 + 1*C6 + 3*C7 + 7*C8; A2 = CEIL(A1;10); C9 = A2 - A1" | `100207415` | C1C2 = 10 |
+| FI | 6 | "R = 11 - (7*C1 + 9*C2 + 10*C3 + 5*C4 + 8*C5 + 4*C6 + 2*C7) modulo11; If R = 10 then, VAT number is invalid; If R = 11 then C8 = 0; Else C8 = R" | `09853608` | none |
+| HU | 23 | "A1 = 9*C1 + 7*C2 + 3*C3 + 1*C4 + 9*C5 + 7*C6 + 3*C7"; the "number in the right hand column of A1" is 0 then C8 = 0, otherwise C8 = 10 minus it | `21376414`, `10597190` | none |
+| IE | 10-11 | version 1 (old style, C2 a letter, `+` or `*`): N = [0 C3 C4 C5 C6 C7 C1], weights 8..2, modulo 23; version 2 (7 digits + letter): weights 8..2 over C1..C7, modulo 23; version 3 (9 characters): the same plus `LetterToNumber(C9)*9`; the letter is "0-W, 1-A, 2-B ... 22-V" | `8Z49289F`, `3628739L`, `3628739UA` | C8 range A-W, C9 range A-I (an IE shape no version covers reports null) |
+| IT | 12 | already `IT\PartitaIva` / `ItalianCheckDigit` (the BMF text gives the same rule) | `00000010215` | office code (see below) |
+| LT | 24 | format 1 (9 digits): "A1 = 1*C1 + 2*C2 + ... + 8*C8; R1 = A1 modulo 11; If R1 <> 10, then C9 = R1; Else A2 = 3*C1 + 4*C2 + ... + 9*C7 + 1*C8; R2 = A2 modulo 11; If R2 = 10, then C9 = 0; Else C9 = R2"; format 2 (12 digits) the same with weights 1..9, 1, 2 and 3..9, 1, 2, 3, 4 over C1..C11, check C12 | `213179412`, `290061371314` | C8 = 1 (9 digits), C11 = 1 (12 digits) |
+| LU | 13 | "[C7 C8] = ([C1 C2 C3 C4 C5 C6]) Modulo 89" | `10000356` | none |
+| NL | 14-17 | modulo 11 first: "A1 = C1*9 + C2*8 + ... + C8*2; A2 = A1 modulo 11; If A2 = 10 then number is invalid else C9 = A2"; "If a VAT-ID validates for the modulo 11, no validation should be performed for the modulo 97"; only if that fails, modulo 97 over `NL` plus the body with every letter replaced by two digits (A = 10 ... Z = 35, `+` = 36, `*` = 37): "C1... C14 modulo 97 = 1" | `010000446B01` (modulo 11), `NL123456789B13` (modulo 97, 23211234567891113) | [C11 C12] > 00, [C13 C14] in 02-98 (`B` only selects the modulo 11 group) |
+| PL | 27 | "A1 = 6*C1 + 5*C2 + 7*C3 + 2*C4 + 3*C5 + 4*C6 + 5*C7 + 6*C8 + 7*C9; R = A1 modulo 11; If R = 10, then VAT number is invalid; C10 = R" | `5260001246` | none; shared by `PL\Nip` |
+| PT | 18 | "R = 11 – (9*C1 + 8*C2 + 7*C3 + 6*C4 + 5*C5 + 4*C6 + 3*C7 + 2*C8) modulo 11; If R= 10 or R= 11, Then R = 0; C9 = R" | `502757191` | C1 > 0 |
+| SE | 19 | "C10 = (10 – (R + C2 + C4 + C6 + C8) modulo 10) modulo 10; R = S1 + S3 + S5 + S7 + S9; Si = INT(Ci/5) + (Ci*2)modulo 10" | `556188840401` | [C11 C12] 01-94 |
+| SI | 28 | "A1 = C1*8 + C2*7 + C3*6 + C4*5 + C5*4 + C6*3 + C7*2; R = 11 - (A1 modulo 11); If R = 10, then C8 = 0; else if R = 11 then number is invalid; else C8 = R" | `15012557` | C1..C7 from 1000000 |
+| SK | 29 | "[C1 ... C10] modulo 11 = 0" | `4030000007` (valid), `5407062531` (the document's invalid one: modulo 11 is not 0) | C1 in 1-9, C3 one of 2, 3, 4, 7, 8, 9 |
+| XI | 32-33 | the GB rule below ("Der Algorithmus ... ist der gleiche") | `434031494` | as GB |
+| GB | 8-9 | "R1 = (8*C1 + 7*C2 + 6*C3 + 5*C4 + 4*C5 + 3*C6 + 2*C7 + C8C9) modulo 97; R2 = ((...) + 55) modulo 97; Either R1 or R2 must equal to zero." A 12-digit branch number is checked on its first nine digits ("[C1 ... C9 C10 C11 C12] for Branches") | `434031494` | see GB below |
+
+Readings that were not literal:
+
+- **IE old-style sample**: the BMF prints "R=12" and then "Check Character(11) = L"; the table gives 12 = L, so the
+  rule as written gives `L` and the sample passes.
+- **HU**: "the number in the right hand column of A1" is read as the units digit of A1.
+- **NL**: the modulo 11 test is applied to the text's modulo 11 format (nine digits, `B`, two digits); any other body is
+  judged by modulo 97 only, and the result is mod 11 or mod 97, as the text concludes. The "[C13 C14] in the range 02 - 98" and "[C11 C12] > 00"
+  conditions are not applied.
+- **GB / XI**: the "Range" row lists C1..C7 blocks that are excluded per method (MOD97: 0100000...0999999,
+  9490001...9700000, 9990001...9999999; MOD9755: 0000001...0100000, 0100001...1000000), and the sample's verdict says the
+  number "does not fall into the restricted range of MOD97 (R1) and is therefore valid". The text names the method of each range ("MOD97 (R1): Not in ...", "MOD9755 (R2): Not in ..."), but they sit in the
+  "Range" row, which is an allocation row; like every other Range row they are not applied, so a formula-valid number
+  inside an excluded range reports true. The ranges, "[C1 C2 C3] from 000 to 009 are numbers for Isle of Man", "[C10 C11 C12]
+  >000" and "[C1 ... C9] >000000000" are **not applied**; the report is the formula only. The `GD` / `HA` forms get no
+  check in the text, so `GB\VatNumber::hasValidCheckDigit()` and `EU\VatNumber` (XI) report **null** for them.
+- **HMRC**: the HMRC Enquiry Manual EM3058 says "the last two numbers are calculated by applying a standard formula to
+  the other seven numbers" and then "(This content has been withheld because of exemptions in the Freedom of
+  Information Act 2000)". HMRC itself withholds the formula; the BMF publication of the rule the UK released is the only
+  official text with it (<https://www.gov.uk/hmrc-internal-manuals/enquiry-manual/em3058>, read 2026-12-04).
+
+Narrower format facts not applied (not contradictions of the VIES shape; "not applied: never refuse a still-valid
+value"):
+
+- **GB** `GD` numbers 000-499 and `HA` numbers 500-999 (BMF p. 8); HMRC VATGPB9400 adds that health authorities "have
+  registration numbers beginning with 654 followed by six digits". `GB\VatNumber` accepts any three digits.
+- **RO** "Seit 5.12.2007 keine Führungsnullen!" (no leading zeros since 5 December 2007); `ViesFormats` accepts a
+  leading zero. RO has no check (publication not agreed).
+- **IT** office code: "[C8 C9 C10] (>000 and <101) or (=120) or (=121) or (=999) or (=888)", while the BMF's own
+  sample says "< 151"; the text contradicts itself and is outdated, so it is not enforced (see `PartitaIva::officeCode()`).
+- **FR** TVA key: BOFiP says two digits, VIES and the package accept two letters or digits; FR has no check
+  (publication not agreed).
+- **EE** `10` at the start; **SI** C1..C7 at least 1000000; **SK** C1 and C3 sets; **DE**, **PT**, **DK** first digit
+  above 0; **LT** the `1` at C8 / C11; **SE** [C11 C12] 01-94; **NL** `B` at C10 and suffix above 00.
 
 ## FR SIREN and SIRET
 
@@ -362,9 +451,12 @@ zero-padding.
 Structure from the VIES table above (GB and XI rows, Commission, reached): `999 9999 99` (9 digits), `999 9999 99 999`
 ("Identifies branch traders"), `GD999` ("Identifies Government Departments"), `HA999` ("Identifies Health
 Authorities"). HMRC's own pages on VAT number forms were **not reached** in this task (not fetched); the structure rests
-on the Commission's VIES rows only, and no HMRC check algorithm is relied on.
+on the Commission's VIES rows only. HMRC itself withholds the check formula (EM3058, see
+[BMF UID construction rules](#bmf-uid-construction-rules)); the check digits are the BMF text's MOD97 / MOD9755.
 
-Outcome: **F**. Stored without `GB`.
+Outcome: **R** (0.2.0): the format is enforced, `hasValidCheckDigit(): ?bool` reports the check digits, null for the
+`GD` / `HA` forms (the BMF text gives no check for them). The excluded ranges and the `GD` 000-499 / `HA` 500-999 split
+are not applied. Stored without `GB`.
 
 ## IN GSTIN
 
@@ -494,8 +586,10 @@ copy of 2011-11-12) only sets the forms ("Określa się wzory formularzy zgłosz
 zarządzenie MF z 21 grudnia 1995 r. (MP Nr 68, poz. 766) has no usable archive copy (404). The weights
 `6 5 7 2 3 4 5 6 7` mod 11 appear only in secondary guides.
 
-Outcome: **F** (ruling above): 10 digits, no `hasValidCheckDigit()`. A report-only check can come in a minor once an
-official text with the algorithm is read. `EU\VatNumber` gives null for `PL`.
+Outcome: **R** (0.2.0): 10 digits enforced; `hasValidCheckDigit(): bool` reports the rule the BMF publishes for the Polish
+UID (the Polish VAT body is the NIP): weights `6 5 7 2 3 4 5 6 7`, modulo 11, a remainder of 10 is invalid. No Polish
+official text with the weights was found, so the source is the Austrian authority's publication; see
+[BMF UID construction rules](#bmf-uid-construction-rules). `EU\VatNumber` (`PL`) uses the same helper.
 
 ## PL REGON
 
@@ -623,22 +717,21 @@ No check digit is published. Outcome: **F**: 9 digits; `isAssignedPrefix()` repo
 | Class | Why |
 |---|---|
 | `CN\UnifiedSocialCreditCode` | GB 32100-2015 full text unreachable (viewer needs a browser and a verification step) |
-| `EU\VatNumber` (all prefixes but IT) | VIES gives formats only; no national check read from an official text |
+| `EU\VatNumber` (BG, CY, CZ, EL, ES, FR, HR, LV, MT, RO) | VIES gives formats only; BMF: publication of the rule not agreed |
 | `FR\Siren`, `FR\Siret` | INSEE names a check digit, no algorithm; Luhn and the La Poste rule only in secondary sources |
 | `GB\CompanyNumber` | Companies House publishes no check digit; the prefix list is from 2012 |
-| `GB\VatNumber` | HMRC publishes no algorithm |
 | `IN\Gstin` | the check-sum algorithm is in no official text found |
 | `JP\QualifiedInvoiceIssuerNumber` | NTA validates only `T` + 13 digits; its own samples fail the 法人番号 check |
 | `MX\LegalEntityRfc` | SAT publishes the pattern, not the homoclave algorithm |
-| `PL\Nip` | no official text with the algorithm reached |
 | `PL\Regon` | the regulation names a check digit without the algorithm |
 | `RU\LegalEntityInn` | check "по алгоритму, определенному ФНС", unpublished |
 | `RU\Kpp` | no check character |
 | `US\Ein` | no check digit; prefixes change over time |
 
-No class is purely report only (R) in 0.1.0. Two format-only classes carry a report-only method:
-`US\Ein::isAssignedPrefix()` (the IRS prefix table) and `EU\VatNumber::hasValidCheckDigit(): ?bool` (the Italian
-check; null for every other prefix); neither refuses a value.
+Report only (R) since 0.2.0: `PL\Nip` and `GB\VatNumber` (`hasValidCheckDigit()`, from the BMF text). Two format-only
+classes carry a report-only method: `US\Ein::isAssignedPrefix()` (the IRS prefix table) and
+`EU\VatNumber::hasValidCheckDigit(): ?bool` (the Italian check and the BMF checks; null for the other prefixes);
+neither refuses a value.
 
 ## Left out
 
@@ -649,9 +742,10 @@ check; null for every other prefix); neither refuses a value.
   value; a `CH\VatNumber` waits for a use case.
 - **ARBN, ARSN** (AU): same formula as the ACN per ASIC; not asked for.
 - **DUNS**: proprietary, no official check text.
-- **DE USt-IdNr check, UK VAT check, GSTIN checksum, KR business number, ES CIF control, SG UEN, CA BN**: no official
+- **GSTIN checksum, KR business number, ES CIF control, SG UEN, CA BN**: no official
   algorithm reached.
-- **FR TVA key, BE mod 97, NL mod 97 / 11-proef**: secondary sources only; format only inside `EU\VatNumber`.
+- **FR TVA key**: BOFiP gives the structure only and the BMF says France did not agree to publication; format only inside
+  `EU\VatNumber`.
 - **NL KvK, PL KRS**: no check digit; little beyond the length.
 - **EORI**: customs, not invoicing or payouts; not researched.
 - **Online lookups** (VIES, ABN Lookup, Receita, NTA API, ЕГРЮЛ): I/O, an adapter's job.
